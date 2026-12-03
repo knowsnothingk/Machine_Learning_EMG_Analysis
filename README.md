@@ -10,7 +10,7 @@ A single, self-contained notebook that runs end-to-end in **Google Colab** (CPU 
    `https://colab.research.google.com/github/<your-user>/<your-repo>/blob/main/EMG_SSL_Pipeline.ipynb`
    — or upload `EMG_SSL_Pipeline.ipynb` via *File → Upload notebook* at <https://colab.research.google.com>.
 2. (Recommended) *Runtime → Change runtime type → T4 GPU*.
-3. *Runtime → Run all*. At Step 1 a file picker appears: select your `S<subject>_E<exercise>_A1.mat` files and/or a `.zip` of them.
+3. *Runtime → Run all*. At Step 1 allow the Google Drive prompt; the needed DB7 files are then fetched from the NinaPro server.
 
 Colab already ships with every dependency (`numpy, scipy, scikit-learn, pandas, matplotlib, torch`). Locally: `pip install numpy scipy scikit-learn pandas matplotlib torch jupyter`.
 
@@ -20,7 +20,8 @@ Set `DATA_SOURCE` in the configuration cell:
 
 | `DATA_SOURCE` | Behaviour |
 |---|---|
-| `"upload"` (default) | Colab file picker; accepts `.mat` files and/or a `.zip` (extracted to `DATA_DIR`). Browser uploads of large files are slow — prefer Drive for many subjects |
+| `"ninapro"` (default) | Fetches only the needed `S<n>_E<e>_A1.mat` files from the remote subject zips (`remotezip`, installed on demand), keeps `emg`, `acc`, `restimulus`, `rerepetition`, and caches them in `DRIVE_DIR` (`CACHE_TO_DRIVE=True`) or `DATA_DIR` (`False`, required outside Colab) |
+| `"upload"` | Colab file picker; accepts `.mat` files and/or a `.zip` (extracted to `DATA_DIR`). Browser uploads of large files are slow — prefer Drive for many subjects |
 | `"drive"` | Mounts Google Drive and reads `DRIVE_DIR` (default `/content/drive/MyDrive/NinaPro_DB7`) |
 | `"path"` | Reads `DATA_DIR` directly (local Jupyter, Kaggle `/kaggle/input/...`) |
 
@@ -47,7 +48,7 @@ Electrodes 1–8 (the forearm ring) form the EMG input; the accelerometer of uni
 | Flag | Default | Meaning |
 |---|---|---|
 | `FAST_DEMO` | `True` | 12 SSL epochs, 8k-window SSL pool (minutes on GPU). `False` → 200 epochs, full pool |
-| `DATA_SOURCE` / `DATA_DIR` / `DRIVE_DIR` | `"upload"` | See above |
+| `DATA_SOURCE` / `DATA_DIR` / `DRIVE_DIR` / `CACHE_TO_DRIVE` | `"ninapro"` | See above |
 | `EXERCISES` | `[1]` | DB7 exercises (E1: 17 movements, E2: 23 grasps; E2 labels are offset by 17) |
 | `MAX_SUBJECTS` / `SUBJECT_FILTER` | `8` / `None` | Which subjects are loaded. Each loaded subject is one LOSO fold |
 | `EMG_CHANNELS`, `IMU_SENSOR` | `0..7`, `0` | Ring electrodes and which IMU unit's accelerometer is used |
