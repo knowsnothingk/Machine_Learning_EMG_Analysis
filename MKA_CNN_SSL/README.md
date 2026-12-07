@@ -187,7 +187,7 @@ Item 1 also affects the Discussion, which repeats "as few as 10 % of labeled sam
 | SSL training windows | 78,852 | 70,091 (the rest is validation) |
 | Pre-training hours (SimCLR / BYOL / TNC) | 4.2 / 5.1 / 3.6 | about 3.7 / 3.2 / 8.2 |
 
-- `Project_Code/Task_2/GFLOPs.ipynb` measures networks called DeepCNN (431,761 parameters) and TinyMyo (102,929) that are **not** the models you trained. Do not take their numbers for Table IV.
+- `02_supervised_baselines/flops/GFLOPs.ipynb` measures networks called DeepCNN (431,761 parameters) and TinyMyo (102,929) that are **not** the models you trained. Do not take their numbers for Table IV.
 - I found no measurement behind the latencies of 12.4 ms (DeepCNN) and 6.8 ms (TinyMyo). Section 14 measures them.
 - Table IV's efficiency gains use the wrong parameter counts: against 515,329, DeepCNN is 11.5 × larger and TinyMyo 1.7 ×.
 
@@ -204,13 +204,13 @@ The accuracies in Table I and Table VII match your saved outputs.
 
 These are in `MKA_CNN_V0.1` but are not part of the paper, so the notebook leaves them out:
 
-- SSL with a PatchTST encoder (`Project_Code/Task4/SSL_with_patchTST`)
+- SSL with a PatchTST encoder (`03_ssl_benchmark/patchtst_encoder`)
 - TinyMyo's own masked-patch pre-training
-- `Sub_dependent/` and `Sub_Independent/` (repetition-split and cross-subject model comparisons)
-- `New_Model/` (a 40-class, 20-subject ensemble study)
+- `05_leakage_free_17class/` (per-subject and pooled model comparisons)
+- `06_ensemble_40class/` (a 40-class, 20-subject ensemble study)
 - the exploratory analysis notebooks
 
-`Sub_Independent/lstm-sub-independent.ipynb` and `bi-lstm-sub-independent.ipynb` are **cut off** at 50 MB and cannot be opened. Re-export them if you need them.
+`99_archive/broken/lstm-sub-independent.ipynb` and `bi-lstm-sub-independent.ipynb` are **cut off** at 50 MB and cannot be opened. Re-export them if you need them.
 
 ## Troubleshooting
 

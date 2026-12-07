@@ -1,0 +1,144 @@
+old path	new path
+Multi-Kernel Attention 1D CNN/mka-cnn-0-10-0-90.ipynb	02_supervised_baselines/mka_cnn/mka-cnn-0-10-0-90.ipynb
+Multi-Kernel Attention 1D CNN/mka-cnn-0-10-0-90.md	02_supervised_baselines/mka_cnn/mka-cnn-0-10-0-90.md
+Multi-Kernel Attention 1D CNN/mka-cnn-0-20-0-80.ipynb	02_supervised_baselines/mka_cnn/mka-cnn-0-20-0-80.ipynb
+Multi-Kernel Attention 1D CNN/mka-cnn-0-20-0-80.md	02_supervised_baselines/mka_cnn/mka-cnn-0-20-0-80.md
+Multi-Kernel Attention 1D CNN/mka-cnn-0-30-0-70.ipynb	02_supervised_baselines/mka_cnn/mka-cnn-0-30-0-70.ipynb
+Multi-Kernel Attention 1D CNN/mka-cnn-0-30-0-70.md	02_supervised_baselines/mka_cnn/mka-cnn-0-30-0-70.md
+Multi-Kernel Attention 1D CNN/mka-cnn-0-40-0-60.ipynb	02_supervised_baselines/mka_cnn/mka-cnn-0-40-0-60.ipynb
+Multi-Kernel Attention 1D CNN/mka-cnn-0-40-0-60.md	02_supervised_baselines/mka_cnn/mka-cnn-0-40-0-60.md
+Multi-Kernel Attention 1D CNN/mka-cnn-0-50-0-50.ipynb	02_supervised_baselines/mka_cnn/mka-cnn-0-50-0-50.ipynb
+Multi-Kernel Attention 1D CNN/mka-cnn-0-50-0-50.md	02_supervised_baselines/mka_cnn/mka-cnn-0-50-0-50.md
+Multi-Kernel Attention 1D CNN/mka-cnn-0-60-0-40.ipynb	02_supervised_baselines/mka_cnn/mka-cnn-0-60-0-40.ipynb
+Multi-Kernel Attention 1D CNN/mka-cnn-0-60-0-40.md	02_supervised_baselines/mka_cnn/mka-cnn-0-60-0-40.md
+Multi-Kernel Attention 1D CNN/mka-cnn-0-70-0-30.ipynb	02_supervised_baselines/mka_cnn/mka-cnn-0-70-0-30.ipynb
+Multi-Kernel Attention 1D CNN/mka-cnn-0-70-0-30.md	02_supervised_baselines/mka_cnn/mka-cnn-0-70-0-30.md
+Multi-Kernel Attention 1D CNN/multi-kernel-attention-1d-cnn-0-80-0-20.ipynb	02_supervised_baselines/mka_cnn/multi-kernel-attention-1d-cnn-0-80-0-20.ipynb
+Multi-Kernel Attention 1D CNN/multi-kernel-attention-1d-cnn-0-80-0-20.md	02_supervised_baselines/mka_cnn/multi-kernel-attention-1d-cnn-0-80-0-20.md
+Multi-Kernel Attention 1D CNN/multi-kernel-attention-1d-cnn-0-90-0-10.ipynb	02_supervised_baselines/mka_cnn/multi-kernel-attention-1d-cnn-0-90-0-10.ipynb
+Multi-Kernel Attention 1D CNN/multi-kernel-attention-1d-cnn-0-90-0-10.md	02_supervised_baselines/mka_cnn/multi-kernel-attention-1d-cnn-0-90-0-10.md
+Multi-Kernel Attention 1D CNN/readme.md	99_archive/empty_placeholders/Multi-Kernel_Attention_1D_CNN__readme.md
+New_Model/Baselines/README.md	06_ensemble_40class/baselines/README.md
+New_Model/Baselines/bi-lstm.ipynb	06_ensemble_40class/baselines/bi-lstm.ipynb
+New_Model/Baselines/cnn-bilstm.ipynb	06_ensemble_40class/baselines/cnn-bilstm.ipynb
+New_Model/Baselines/cnn-transformer.ipynb	06_ensemble_40class/baselines/cnn-transformer.ipynb
+New_Model/Baselines/cnn1d.ipynb	06_ensemble_40class/baselines/cnn1d.ipynb
+New_Model/Baselines/dnn.ipynb	06_ensemble_40class/baselines/dnn.ipynb
+New_Model/Baselines/gnn.ipynb	06_ensemble_40class/baselines/gnn.ipynb
+New_Model/Baselines/lstm-40-sub.ipynb	06_ensemble_40class/baselines/lstm-40-sub.ipynb
+New_Model/Baselines/transformer.ipynb	06_ensemble_40class/baselines/transformer.ipynb
+New_Model/Component_Analysis/README.md	06_ensemble_40class/component_analysis/README.md
+New_Model/Component_Analysis/new-model-normal-mlp-no-extratrees.ipynb	06_ensemble_40class/component_analysis/new-model-normal-mlp-no-extratrees.ipynb
+New_Model/Component_Analysis/new-model-normal-mlp-no-lda.ipynb	06_ensemble_40class/component_analysis/new-model-normal-mlp-no-lda.ipynb
+New_Model/Component_Analysis/new-model-normal-mlp-no-resnet.ipynb	06_ensemble_40class/component_analysis/new-model-normal-mlp-no-resnet.ipynb
+New_Model/Component_Analysis/new-model-normal-mlp-no-svm.ipynb	06_ensemble_40class/component_analysis/new-model-normal-mlp-no-svm.ipynb
+New_Model/Component_Analysis/new-model-normal-mlp.ipynb	06_ensemble_40class/component_analysis/new-model-normal-mlp.ipynb
+New_Model/Component_Analysis/new_model_bernard_hudgins.ipynb	06_ensemble_40class/component_analysis/new_model_bernard_hudgins.ipynb
+New_Model/README.md	99_archive/empty_placeholders/New_Model__README.md
+New_Model/new-model.ipynb	06_ensemble_40class/new-model.ipynb
+Project_Code/SSL_Task4/SSL_With_DNN/BYOL_DNN_(90_10).md	03_ssl_benchmark/dnn_encoder/BYOL_DNN_(90_10).md
+Project_Code/SSL_Task4/SSL_With_DNN/SimCLRv1_DNN_(90_10).md	03_ssl_benchmark/dnn_encoder/SimCLRv1_DNN_(90_10).md
+Project_Code/SSL_Task4/SSL_With_DNN/SimCLRv2_DNN_(90_10).md	03_ssl_benchmark/dnn_encoder/SimCLRv2_DNN_(90_10).md
+Project_Code/SSL_Task4/SSL_With_DNN/TNC_DNN_(90_10).md	03_ssl_benchmark/dnn_encoder/TNC_DNN_(90_10).md
+Project_Code/SSL_Task4/SSL_With_ResNet1D/BYOL(90_10).md	03_ssl_benchmark/resnet1d_encoder/BYOL(90_10).md
+Project_Code/SSL_Task4/SSL_With_ResNet1D/SimCLRv1(90_10).md	03_ssl_benchmark/resnet1d_encoder/SimCLRv1(90_10).md
+Project_Code/SSL_Task4/SSL_With_ResNet1D/SimCLRv2(90_10).md	03_ssl_benchmark/resnet1d_encoder/SimCLRv2(90_10).md
+Project_Code/SSL_Task4/SSL_With_ResNet1D/TNC(90_10).md	03_ssl_benchmark/resnet1d_encoder/TNC(90_10).md
+Project_Code/SSL_Task4/SSL_with_patchTST/ssl-patchtst-90-10-pt1.md	03_ssl_benchmark/patchtst_encoder/ssl-patchtst-90-10-pt1.md
+Project_Code/SSL_Task4/SSL_with_patchTST/ssl-patchtst-90-10-pt2.md	03_ssl_benchmark/patchtst_encoder/ssl-patchtst-90-10-pt2.md
+Project_Code/Task-1/README.md	99_archive/empty_placeholders/Project_Code__Task-1__README.md
+Project_Code/Task-1/eda-excercise_b.ipynb	01_data_exploration/eda-excercise_b.ipynb
+Project_Code/Task-1/eda_excercise_all.ipynb	01_data_exploration/eda_excercise_all.ipynb
+Project_Code/Task4/SSL_With_CustomCNN/BYOL_CustomCNN_(90_10).ipynb	99_archive/duplicates/Task4_SSL_With_CustomCNN/BYOL_CustomCNN_(90_10).ipynb
+Project_Code/Task4/SSL_With_CustomCNN/SimCLRv1_CustomCNN_(90_10).ipynb	99_archive/duplicates/Task4_SSL_With_CustomCNN/SimCLRv1_CustomCNN_(90_10).ipynb
+Project_Code/Task4/SSL_With_CustomCNN/SimCLRv2_CustomCNN_(90_10).ipynb	99_archive/duplicates/Task4_SSL_With_CustomCNN/SimCLRv2_CustomCNN_(90_10).ipynb
+Project_Code/Task4/SSL_With_CustomCNN/TNC_CustomCNN_(90_10).ipynb	99_archive/duplicates/Task4_SSL_With_CustomCNN/TNC_CustomCNN_(90_10).ipynb
+Project_Code/Task4/SSL_With_DNN/BYOL_DNN_(90_10).ipynb	03_ssl_benchmark/dnn_encoder/BYOL_DNN_(90_10).ipynb
+Project_Code/Task4/SSL_With_DNN/SimCLRv1_DNN_(90_10).ipynb	03_ssl_benchmark/dnn_encoder/SimCLRv1_DNN_(90_10).ipynb
+Project_Code/Task4/SSL_With_DNN/SimCLRv2_DNN_(90_10).ipynb	03_ssl_benchmark/dnn_encoder/SimCLRv2_DNN_(90_10).ipynb
+Project_Code/Task4/SSL_With_DNN/TNC_DNN_(90_10).ipynb	03_ssl_benchmark/dnn_encoder/TNC_DNN_(90_10).ipynb
+Project_Code/Task4/SSL_With_ResNet1D/BYOL(90_10).ipynb	03_ssl_benchmark/resnet1d_encoder/BYOL(90_10).ipynb
+Project_Code/Task4/SSL_With_ResNet1D/SimCLRv1(90_10).ipynb	03_ssl_benchmark/resnet1d_encoder/SimCLRv1(90_10).ipynb
+Project_Code/Task4/SSL_With_ResNet1D/SimCLRv2(90_10).ipynb	03_ssl_benchmark/resnet1d_encoder/SimCLRv2(90_10).ipynb
+Project_Code/Task4/SSL_With_ResNet1D/TNC(90_10).ipynb	03_ssl_benchmark/resnet1d_encoder/TNC(90_10).ipynb
+Project_Code/Task4/SSL_with_patchTST/readme.mb	99_archive/empty_placeholders/Project_Code__Task4__SSL_with_patchTST__readme.mb
+Project_Code/Task4/SSL_with_patchTST/ssl-patchtst-90-10-pt1.ipynb	03_ssl_benchmark/patchtst_encoder/ssl-patchtst-90-10-pt1.ipynb
+Project_Code/Task4/SSL_with_patchTST/ssl-patchtst-90-10-pt2.ipynb	03_ssl_benchmark/patchtst_encoder/ssl-patchtst-90-10-pt2.ipynb
+Project_Code/Task4/report.md	03_ssl_benchmark/report.md
+Project_Code/Task_2/Additional_Work/README.md	02_supervised_baselines/dnn_emg_only/README.md
+Project_Code/Task_2/Additional_Work/dnn-without-acc.ipynb	02_supervised_baselines/dnn_emg_only/dnn-without-acc.ipynb
+Project_Code/Task_2/DNN/DNN_Paper_40-60_30-70_20-80_10-90.ipynb	02_supervised_baselines/dnn/DNN_Paper_40-60_30-70_20-80_10-90.ipynb
+Project_Code/Task_2/DNN/DNN_Paper_70-30_60-40_50-50.ipynb	02_supervised_baselines/dnn/DNN_Paper_70-30_60-40_50-50.ipynb
+Project_Code/Task_2/DNN/DNN_Paper_90-80_80-20.ipynb	02_supervised_baselines/dnn/DNN_Paper_90-80_80-20.ipynb
+Project_Code/Task_2/DNN/readme.md	02_supervised_baselines/dnn/readme.md
+Project_Code/Task_2/Deep_CNN/DeepCNN_90-80_80-20.ipynb	02_supervised_baselines/deepcnn/DeepCNN_90-80_80-20.ipynb
+Project_Code/Task_2/Deep_CNN/DeepCNN_90-80_80-20.md	02_supervised_baselines/deepcnn/DeepCNN_90-80_80-20.md
+Project_Code/Task_2/Deep_CNN/deepcnn-40-60_30-70_20-80_10-90.ipynb	02_supervised_baselines/deepcnn/deepcnn-40-60_30-70_20-80_10-90.ipynb
+Project_Code/Task_2/Deep_CNN/deepcnn-40-60_30-70_20-80_10-90.md	02_supervised_baselines/deepcnn/deepcnn-40-60_30-70_20-80_10-90.md
+Project_Code/Task_2/Deep_CNN/deepcnn-70-30_60-40_50-50.ipynb	02_supervised_baselines/deepcnn/deepcnn-70-30_60-40_50-50.ipynb
+Project_Code/Task_2/GFLOPs.ipynb	02_supervised_baselines/flops/GFLOPs.ipynb
+Project_Code/Task_2/README.md	02_supervised_baselines/report.md
+Project_Code/Task_2/TinyMyo/README	99_archive/empty_placeholders/Project_Code__Task_2__TinyMyo__README
+Project_Code/Task_2/TinyMyo/part-1.ipynb	02_supervised_baselines/tinymyo/part-1.ipynb
+Project_Code/Task_2/TinyMyo/part-2.ipynb	02_supervised_baselines/tinymyo/part-2.ipynb
+Project_Code/Task_2/TinyMyo/part-3.ipynb	02_supervised_baselines/tinymyo/part-3.ipynb
+Project_Code/Task_3/SSLs_With_ResNet1D/readme.md	99_archive/empty_placeholders/Project_Code__Task_3__SSLs_With_ResNet1D__readme.md
+Project_Code/Task_3/eda-excerciseb.ipynb	99_archive/duplicates/eda-excerciseb.ipynb
+Project_Code/Task_5/BYOL_CustomCNN(150_Epochs)/BYOL(10_90).ipynb	04_ssl_byol_ablation/epochs_150/BYOL(10_90).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(150_Epochs)/BYOL(20_80).ipynb	04_ssl_byol_ablation/epochs_150/BYOL(20_80).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(150_Epochs)/BYOL(30_70).ipynb	04_ssl_byol_ablation/epochs_150/BYOL(30_70).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(150_Epochs)/BYOL(40_60).ipynb	04_ssl_byol_ablation/epochs_150/BYOL(40_60).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(150_Epochs)/BYOL(50_50).ipynb	04_ssl_byol_ablation/epochs_150/BYOL(50_50).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(150_Epochs)/BYOL(60_40).ipynb	04_ssl_byol_ablation/epochs_150/BYOL(60_40).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(150_Epochs)/BYOL(70_30).ipynb	04_ssl_byol_ablation/epochs_150/BYOL(70_30).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(150_Epochs)/BYOL(80_20).ipynb	04_ssl_byol_ablation/epochs_150/BYOL(80_20).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(150_Epochs)/BYOL(90_10).ipynb	04_ssl_byol_ablation/epochs_150/BYOL(90_10).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(150_Epochs)/report.md	04_ssl_byol_ablation/epochs_150/report.md
+Project_Code/Task_5/BYOL_CustomCNN(200_Epochs)/BYOL(10_90).ipynb	04_ssl_byol_ablation/epochs_200/BYOL(10_90).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(200_Epochs)/BYOL(20_80).ipynb	04_ssl_byol_ablation/epochs_200/BYOL(20_80).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(200_Epochs)/BYOL(30_70).ipynb	04_ssl_byol_ablation/epochs_200/BYOL(30_70).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(200_Epochs)/BYOL(40_60).ipynb	04_ssl_byol_ablation/epochs_200/BYOL(40_60).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(200_Epochs)/BYOL(50_50).ipynb	04_ssl_byol_ablation/epochs_200/BYOL(50_50).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(200_Epochs)/BYOL(60_40).ipynb	04_ssl_byol_ablation/epochs_200/BYOL(60_40).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(200_Epochs)/BYOL(70_30).ipynb	04_ssl_byol_ablation/epochs_200/BYOL(70_30).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(200_Epochs)/BYOL(80_20).ipynb	04_ssl_byol_ablation/epochs_200/BYOL(80_20).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(200_Epochs)/BYOL(90_10).ipynb	04_ssl_byol_ablation/epochs_200/BYOL(90_10).ipynb
+Project_Code/Task_5/BYOL_CustomCNN(200_Epochs)/report.md	04_ssl_byol_ablation/epochs_200/report.md
+Project_Code/Task_5/BYOL_CustomCNN_(9_Different_Splits)/BYOL_(10_90).ipynb	04_ssl_byol_ablation/epochs_250/BYOL_(10_90).ipynb
+Project_Code/Task_5/BYOL_CustomCNN_(9_Different_Splits)/BYOL_(20_80).ipynb	04_ssl_byol_ablation/epochs_250/BYOL_(20_80).ipynb
+Project_Code/Task_5/BYOL_CustomCNN_(9_Different_Splits)/BYOL_(30_70).ipynb	04_ssl_byol_ablation/epochs_250/BYOL_(30_70).ipynb
+Project_Code/Task_5/BYOL_CustomCNN_(9_Different_Splits)/BYOL_(40_60).ipynb	04_ssl_byol_ablation/epochs_250/BYOL_(40_60).ipynb
+Project_Code/Task_5/BYOL_CustomCNN_(9_Different_Splits)/BYOL_(50_50).ipynb	04_ssl_byol_ablation/epochs_250/BYOL_(50_50).ipynb
+Project_Code/Task_5/BYOL_CustomCNN_(9_Different_Splits)/BYOL_(60_40).ipynb	04_ssl_byol_ablation/epochs_250/BYOL_(60_40).ipynb
+Project_Code/Task_5/BYOL_CustomCNN_(9_Different_Splits)/BYOL_(70_30).ipynb	04_ssl_byol_ablation/epochs_250/BYOL_(70_30).ipynb
+Project_Code/Task_5/BYOL_CustomCNN_(9_Different_Splits)/BYOL_(80_20).ipynb	04_ssl_byol_ablation/epochs_250/BYOL_(80_20).ipynb
+Project_Code/Task_5/BYOL_CustomCNN_(9_Different_Splits)/BYOL_(90_10).ipynb	04_ssl_byol_ablation/epochs_250/BYOL_(90_10).ipynb
+Project_Code/Task_5/BYOL_CustomCNN_(9_Different_Splits)/report.md	04_ssl_byol_ablation/epochs_250/report.md
+Project_Code/Task_5/report.md	04_ssl_byol_ablation/report.md
+SSL_With_CustomCNN/BYOL_CustomCNN_(90_10).ipynb	03_ssl_benchmark/mka_cnn_encoder/BYOL_CustomCNN_(90_10).ipynb
+SSL_With_CustomCNN/BYOL_CustomCNN_(90_10).md	03_ssl_benchmark/mka_cnn_encoder/BYOL_CustomCNN_(90_10).md
+SSL_With_CustomCNN/SimCLRv1_CustomCNN_(90_10).ipynb	03_ssl_benchmark/mka_cnn_encoder/SimCLRv1_CustomCNN_(90_10).ipynb
+SSL_With_CustomCNN/SimCLRv1_CustomCNN_(90_10).md	03_ssl_benchmark/mka_cnn_encoder/SimCLRv1_CustomCNN_(90_10).md
+SSL_With_CustomCNN/SimCLRv2_CustomCNN_(90_10).ipynb	03_ssl_benchmark/mka_cnn_encoder/SimCLRv2_CustomCNN_(90_10).ipynb
+SSL_With_CustomCNN/SimCLRv2_CustomCNN_(90_10).md	03_ssl_benchmark/mka_cnn_encoder/SimCLRv2_CustomCNN_(90_10).md
+SSL_With_CustomCNN/TNC_CustomCNN_(90_10).ipynb	03_ssl_benchmark/mka_cnn_encoder/TNC_CustomCNN_(90_10).ipynb
+SSL_With_CustomCNN/TNC_CustomCNN_(90_10).md	03_ssl_benchmark/mka_cnn_encoder/TNC_CustomCNN_(90_10).md
+Sub_Independent/README.md	99_archive/empty_placeholders/Sub_Independent__README.md
+Sub_Independent/bi-lstm-sub-independent.ipynb	99_archive/broken/bi-lstm-sub-independent.ipynb
+Sub_Independent/cnn-sub-independent.ipynb	05_leakage_free_17class/pooled_models/cnn-sub-independent.ipynb
+Sub_Independent/dnn-sub-independent.ipynb	05_leakage_free_17class/pooled_models/dnn-sub-independent.ipynb
+Sub_Independent/gnn-sub-independent.ipynb	05_leakage_free_17class/pooled_models/gnn-sub-independent.ipynb
+Sub_Independent/lstm-sub-independent.ipynb	99_archive/broken/lstm-sub-independent.ipynb
+Sub_dependent/README.md	99_archive/empty_placeholders/Sub_dependent__README.md
+Sub_dependent/bi-lstm-within-sub.ipynb	05_leakage_free_17class/per_subject_models/bi-lstm-within-sub.ipynb
+Sub_dependent/cnn-transformer-within-sub.ipynb	05_leakage_free_17class/per_subject_models/cnn-transformer-within-sub.ipynb
+Sub_dependent/cnn-within-sub.ipynb	05_leakage_free_17class/per_subject_models/cnn-within-sub.ipynb
+Sub_dependent/dnn-within-subject.ipynb	05_leakage_free_17class/per_subject_models/dnn-within-subject.ipynb
+Sub_dependent/gnn-within-sub.ipynb	05_leakage_free_17class/per_subject_models/gnn-within-sub.ipynb
+Sub_dependent/lstm-within-sub.ipynb	05_leakage_free_17class/per_subject_models/lstm-within-sub.ipynb
+Sub_dependent/mobilevit-within-sub.ipynb	05_leakage_free_17class/per_subject_models/mobilevit-within-sub.ipynb
+Sub_dependent/patchtst-within-sub.ipynb	05_leakage_free_17class/per_subject_models/patchtst-within-sub.ipynb
+mka-sub-independent-fixed.ipynb	05_leakage_free_17class/pooled_models/mka-sub-independent-fixed.ipynb
+mka-sub-independent-fixed.md	05_leakage_free_17class/pooled_models/mka-sub-independent-fixed.md
+mka-within-sub-fixed.ipynb	05_leakage_free_17class/per_subject_models/mka-within-sub-fixed.ipynb
+mka-within-sub-fixed.md	05_leakage_free_17class/per_subject_models/mka-within-sub-fixed.md
