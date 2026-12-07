@@ -219,6 +219,9 @@ def process_subject(entries, exercises, design, classes, use_filter):
 
 
 def run(db, root, a):
+    if not os.path.isdir(root):
+        raise SystemExit(f"Folder does not exist: {root}\n"
+                         "On macOS, external drives are under /Volumes/<drive name>/")
     exercises = [1] if a.classes == "B" else [1, 2]
     found = [find_files(root, e) for e in exercises]
     files = {s: [f[s] for f in found] for s in sorted(set.intersection(*map(set, found)))}
