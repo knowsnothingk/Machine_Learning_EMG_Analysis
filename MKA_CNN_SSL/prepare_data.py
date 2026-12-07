@@ -27,6 +27,8 @@ Each subject file S01.npz holds
     start (n,)           first sample in the recording (E2 offset past E1), 2 kHz
     pos (n,)             offset in the concatenated signal (TNC neighbourhoods)
     pure (n,)            True if the window lies inside one repetition
+    feat (n,336) float32 (design paper) the DNN baseline's hand-crafted features from the
+                         RAW signal: per channel RMS, MAV, 2 x MAV slope, ZC, SSC, WL
 """
 import argparse
 import io
@@ -170,6 +172,27 @@ def windows_fixed(recordings, first, last):
                 pure=np.ones(len(y), bool))
 
 
+def dnn_features(X, thr=1e-8):
+    """Hand-crafted features of your DNN notebooks, computed on raw windows (n, ch, W)."""
+    out = np.empty((len(X), X.shape[1] * 7), np.float32)
+    seg = X.shape[-1] // 3
+    for i in range(0, len(X), 256):
+        x = X[i:i + 256]
+        a = np.abs(x)
+        mavs = np.stack([a[..., k * seg:(k + 1) * seg].mean(-1) for k in range(3)], -1)
+        d = np.diff(x, axis=-1)
+        zc = (((x[..., :-1] < 0) & (x[..., 1:] > 0)) | ((x[..., :-1] > 0) & (x[..., 1:] < 0))) \
+            & (np.abs(d) >= thr)
+        left, right = d[..., :-1], d[..., 1:]          # x[k]-x[k-1], x[k+1]-x[k]
+        ssc = (((left > 0) & (right < 0)) | ((left < 0) & (right > 0))) \
+            & ((np.abs(left) >= thr) | (np.abs(right) >= thr))
+        per_channel = np.stack([np.sqrt((x ** 2).mean(-1)), a.mean(-1),
+                                mavs[..., 1] - mavs[..., 0], mavs[..., 2] - mavs[..., 1],
+                                zc.sum(-1), ssc.sum(-1), np.abs(d).sum(-1)], -1)
+        out[i:i + 256] = per_channel.reshape(len(x), -1)
+    return out
+
+
 def compact(data):
     X = data["X"]
     mean = X.mean(axis=(0, 2), dtype=np.float64)
@@ -191,6 +214,7 @@ def process_subject(entries, exercises, design, classes, use_filter):
         data = windows_fixed(recordings, first, last)
     else:
         data = windows_paper(recordings, first, last, use_filter)
+        data["feat"] = dnn_features(data["X"])
     return compact(data)
 
 
@@ -213,9 +237,13 @@ def run(db, root, a):
         path = os.path.join(dest, f"S{sid:02d}.npz")
         if os.path.exists(path) and not a.overwrite:
             with np.load(path) as z:
-                total += len(z["y"])
-            print(f"  S{sid}: already done")
-            continue
+                complete = a.design == "fixed" or "feat" in z.files
+                n = len(z["y"])
+            if complete:
+                total += n
+                print(f"  S{sid}: already done")
+                continue
+            print(f"  S{sid}: cache from an older version, rebuilding")
         try:
             data, dead = process_subject(files[sid], exercises, a.design, a.classes, a.filter)
         except Exception as e:      # keep going; report at the end

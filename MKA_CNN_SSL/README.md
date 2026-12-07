@@ -30,7 +30,8 @@ python prepare_data.py --db7 "/Volumes/MySSD/DB7" --db3 "/Volumes/MySSD/DB3" --o
 - All sub-folders are searched for `S<n>_E1_A1.mat` and `S<n>_E2_A1.mat`, inside `.zip` files too. The SSD is only read.
 - Keep DB7 and DB3 in **separate** folders, because their file names are identical.
 - It prints windows, classes and flat channels per subject. DB7 should total **87,614** windows.
-- You can stop and rerun it; finished subjects are skipped (`--overwrite` redoes them).
+- It also stores the DNN baseline's 336 hand-crafted features, computed on the raw signal.
+- You can stop and rerun it; finished subjects are skipped (`--overwrite` redoes them). A cache built before the DNN features were added is rebuilt automatically.
 - Output is about 38 KB per window, so roughly 3.4 GB for DB7.
 
 Optional variants, each written to its own folder:
@@ -64,22 +65,38 @@ Results go to `MyDrive/mka_ssl_results/<run id>/`: `config.json`, `results.json`
 
 ## Plan the run time
 
-A full run takes **days**. In your saved runs on a T4, pre-training alone took about 3.2 h (BYOL), 3.7 h (SimCLR), 3.8 h (SimCLRv2) and 8.2 h (TNC): roughly 19 h per split protocol on DB7, before fine-tuning, Table I and DB3. This notebook has not been timed on a GPU.
+Running everything takes **more than a week** of T4 time. Times from your saved runs, per split protocol on DB7:
 
-Work through it in pieces by editing these switches. Results accumulate in the same run folder.
+| Part | Time |
+|---|---|
+| SSL pre-training, MKA encoder (4 methods) | about 19 h (BYOL 3.2, SimCLR 3.7, SimCLRv2 3.8, TNC 8.2) |
+| SSL pre-training, ResNet1D and DNN encoders | 3–9 h per method and encoder |
+| DeepCNN, nine split ratios | about 9 h |
+| TinyMyo, 90:10 | about 11 min per epoch, 173 epochs |
+
+Fine-tuning, the other classifiers and DB3 come on top. This notebook has not been timed on a GPU.
+
+Work in stages by editing these switches. Results accumulate in the same run folder, and sections run in the order MKA → DB3 → baselines → other encoders.
 
 | Switch | Default | Effect |
 |---|---|---|
 | `PROTOCOLS` | both | `"random_window"`, `"heldout_rep"` |
 | `METHODS` | all four | `"simclr"`, `"simclr2"`, `"byol"`, `"tnc"` |
 | `RUN_TABLE1` | `True` | all nine split ratios (otherwise 90:10 only) |
+| `RUN_SHALLOW` | `True` | MLP, SVM, decision tree, random forest, k-NN on frozen features |
 | `RUN_DB3` | `True` | amputee extension |
+| `RUN_BASELINES` | `True` | DeepCNN and DNN (Table I) |
+| `TABLE7_BACKBONES` | `["resnet", "dnn"]` | SSL with the other encoders (`[]` to skip) |
+| `RUN_TINYMYO` | `False` | TinyMyo (Table I) |
+| `RUN_BYOL_ABLATION` | `False` | BYOL at 9 splits × 150/200/250 epochs (not in the paper; the longest part) |
 | `RUN_LABEL_EFF_FT` | `False` | also fine-tune with 1–50 % of labels |
-| `RUN_FIXED` | `False` | the `-fixed` design (forced on in smoke mode) |
+| `RUN_FIXED` | `False` | the `-fixed` design |
 
-**Disconnects:** run all again. Finished experiments are loaded from Drive, and pre-training resumes from its last checkpoint (every 5 epochs). A supervised or fine-tuning run stopped midway starts again.
+A good first pass: `PROTOCOLS = ["heldout_rep"]`, `TABLE7_BACKBONES = []`. Smoke mode switches TinyMyo, the ablation and the `-fixed` design on so their code is exercised.
 
-Changing `CFG`, `RATIOS` or `FIXED` creates a new run folder. Editing the **code** does not, so delete the run folder after a code change.
+**Disconnects:** run all again. Finished experiments are loaded from Drive. Interrupted training resumes from its last checkpoint (every 5 epochs).
+
+Changing `CFG`, `RATIOS`, `FIXED` or `BASE` creates a new run folder. Editing the **code** does not, so delete the run folder after a code change.
 
 ## The two split protocols
 
@@ -111,21 +128,28 @@ Both protocols are subject-dependent. Neither is leave-one-subject-out.
 | Linear probe | logistic regression on frozen features, all labels, C chosen on validation |
 | Label efficiency | the same probe with 1, 5, 10, 25, 50 % of labels |
 | Fine-tuning | 100 epochs, encoder 1e-4, head 1e-3, early stopping |
-| DB3 (not in the paper) | the same on DB3, plus transfer from DB7-pre-trained encoders |
+| Other classifiers | MLP (256, 128), linear SVM, decision tree (depth 20), random forest (100), cosine k-NN (1, 5, 20) |
+| ResNet1D / DNN encoders | 564,608 / 404,864 parameters; same SSL settings |
+| DeepCNN | 5,941,649 parameters; trained like the MKA-CNN, 100–150 epochs |
+| DNN | 376,081 parameters; 336 features; Adam 5e-3, weight decay 1e-5, no scheduler |
+| TinyMyo | 900,625 parameters; trained from scratch, 90:10, 100–250 epochs |
+| DB3 (not in the paper) | MKA supervised and SSL on DB3, plus transfer from DB7-pre-trained encoders |
 
 ### Where each result comes from
 
 | Paper | Notebook |
 |---|---|
-| Table I, MKA column | section 6 |
-| Tables II–IV, MKA only (parameters, FLOPs, latency) | sections 5 and 11 |
+| Table I: MKA / DeepCNN, DNN, TinyMyo | section 6 / section 10 |
+| Tables II–IV (parameters, FLOPs, latency) | sections 5 and 14 |
 | Table V (linear probe), Table VI (fine-tuning) | section 8 |
-| Table VII, MKA rows | section 8 |
-| Figures 6–9 | section 11 |
+| Table VII: MKA rows / ResNet and DNN rows | section 8 / section 11 |
+| Figures 6–9 | section 14 |
+| Not in the paper: DB3, BYOL ablation, `-fixed` | sections 9, 12, 13 |
 
 ### Differences from your original code
 
 - Augmentations are vectorised: same strengths, different random draws.
+- TinyMyo is rewritten without `timm` and `einops`; parameter count is identical.
 - The cache stores `float16`.
 - Mixed precision is on (`amp=True`); the original scripts I checked did not use it. Set `False` to match them.
 
@@ -152,33 +176,41 @@ Item 1 also affects the Discussion, which repeats "as few as 10 % of labeled sam
 
 | Topic | Paper | Code |
 |---|---|---|
-| Parameters | 555,328, four convolutions, 512-d | 515,329 supervised; 513,392 encoder, 128-d |
-| FLOPs | 0.076 G (no source found) | SSL code reported 0.149 G; the notebook measures 0.148 G |
+| MKA parameters | 555,328, four convolutions, 512-d | 515,329 supervised; 513,392 encoder, 128-d |
+| MKA FLOPs | 0.076 GFLOPs | 0.076 matches the **MAC** count (74.8 M in `GFLOPs.ipynb`); FLOPs are about 0.15 G |
+| DNN input | 126 features (RMS, MAV, WL) | 336 features: RMS, MAV, 2 × MAV slope, zero crossings, slope sign changes, WL |
+| TinyMyo | about 3.6 M parameters, foundation model | 900,625 parameters, trained from scratch on DB7 |
+| DeepCNN / TinyMyo FLOPs | 0.876 / 0.450 G | about 0.43 / 3.4 G for the trained models (counted by the notebook) |
 | Temperature | 0.1 | 0.07 |
 | BYOL optimiser | LARS, 0.3 | Adam, 3e-4 |
 | TNC learning rate | 5e-4 | 3e-4 |
 | SSL training windows | 78,852 | 70,091 (the rest is validation) |
 | Pre-training hours (SimCLR / BYOL / TNC) | 4.2 / 5.1 / 3.6 | about 3.7 / 3.2 / 8.2 |
 
+- `Project_Code/Task_2/GFLOPs.ipynb` measures networks called DeepCNN (431,761 parameters) and TinyMyo (102,929) that are **not** the models you trained. Do not take their numbers for Table IV.
+- I found no measurement behind the latencies of 12.4 ms (DeepCNN) and 6.8 ms (TinyMyo). Section 14 measures them.
+- Table IV's efficiency gains use the wrong parameter counts: against 515,329, DeepCNN is 11.5 × larger and TinyMyo 1.7 ×.
+
 **Also check**
 
 - The text uses 98.76 % for the supervised model, which is the **80:20** value, and compares it with BYOL's **90:10** 98.92 %. The 90:10 supervised value is 98.72 %.
-- The DNN is said to use 126 features; RMS, MAV and WL on 48 channels give 144.
 - The methods differ by a few tenths of a percent on one seed. Repeat with several seeds before ranking them.
 - Some citation numbers point to the wrong reference (for example, MKA-CNN is cited as [7], which is BYOL).
 - Figures 1–9 are still placeholders. The notebook produces 6–9.
 
-Table I's MKA column and the fine-tuning accuracies match your saved outputs.
+The accuracies in Table I and Table VII match your saved outputs.
 
-## Still missing
+## Not ported
 
-Their code is not in `MKA_CNN_V0.1`, so they are **not** in the notebook:
+These are in `MKA_CNN_V0.1` but are not part of the paper, so the notebook leaves them out:
 
-| Paper item | What to add to the folder |
-|---|---|
-| Table I DeepCNN column; Table VII ResNet rows | supervised and SSL code for the residual 1D-CNN |
-| Table I DNN column; Table VII DNN rows | feature extraction and DNN code |
-| Table I TinyMyo (97.81 %) | the TinyMyo run |
+- SSL with a PatchTST encoder (`Project_Code/Task4/SSL_with_patchTST`)
+- TinyMyo's own masked-patch pre-training
+- `Sub_dependent/` and `Sub_Independent/` (repetition-split and cross-subject model comparisons)
+- `New_Model/` (a 40-class, 20-subject ensemble study)
+- the exploratory analysis notebooks
+
+`Sub_Independent/lstm-sub-independent.ipynb` and `bi-lstm-sub-independent.ipynb` are **cut off** at 50 MB and cannot be opened. Re-export them if you need them.
 
 ## Troubleshooting
 
