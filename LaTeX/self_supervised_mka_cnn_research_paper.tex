@@ -139,18 +139,14 @@ To ensure a strictly fair and controlled comparison, all three models (SimCLR, B
 
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\columnwidth}{\centering\vspace{1.2cm}
-\textit{[Figure 1: Proposed Multi-Kernel Attention 1D CNN Encoder Architecture showing Multi-Kernel Conv1D Branches ($k=7,5,3$), Spatial-Temporal Attention Blocks, Feature Aggregation, GAP, Dense Layer (512), and dual SSL/Classification Heads]}
-\vspace{1.2cm}}}
+\includegraphics[width=\columnwidth]{figures/fig1_mka_overview.pdf}
 \caption{Proposed Multi-Kernel Attention 1D CNN Encoder Architecture.}
 \label{fig:mka_arch1}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\columnwidth}{\centering\vspace{1.2cm}
-\textit{[Figure 2: Structural schematic and layer-wise configuration of the proposed Multi-Kernel Attention (MKA) 1D CNN encoder architecture]}
-\vspace{1.2cm}}}
+\includegraphics[width=\columnwidth]{figures/fig2_mka_layers.pdf}
 \caption{Structural schematic and detailed layer-wise configuration of the proposed Multi-Kernel Attention (MKA) 1D CNN encoder architecture.}
 \label{fig:mka_arch2}
 \end{figure}
@@ -187,10 +183,8 @@ For each mini-batch of 256 signal windows, two stochastic augmented views are ge
 
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\columnwidth}{\centering\vspace{1.0cm}
-\textit{[Figure 3: SimCLR architecture diagram illustrating stochastic data augmentations, shared base encoder $f(\cdot)$, projection head $g(\cdot)$, and similarity maximization]}
-\vspace{1.0cm}}}
-\caption{SimCLR architecture~\cite{chaudhary2020simclr}.}
+\includegraphics[width=\columnwidth]{figures/fig3_simclr.pdf}
+\caption{SimCLR architecture.}
 \label{fig:simclr}
 \end{figure}
 
@@ -203,10 +197,8 @@ with momentum $\tau = 0.996$. This asymmetric architecture (Fig.~\ref{fig:byol})
 
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\columnwidth}{\centering\vspace{1.0cm}
-\textit{[Figure 4: BYOL architecture showing Online network, Target network updated via Exponential Moving Average, stop-gradient, and cosine similarity loss]}
-\vspace{1.0cm}}}
-\caption{BYOL architecture~\cite{kirch2023byol}.}
+\includegraphics[width=\columnwidth]{figures/fig4_byol.pdf}
+\caption{BYOL architecture.}
 \label{fig:byol}
 \end{figure}
 
@@ -215,9 +207,7 @@ TNC (Fig.~\ref{fig:tnc}) exploits the temporal autocorrelation structure inheren
 
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\columnwidth}{\centering\vspace{1.0cm}
-\textit{[Figure 5: TNC architecture showing (a) Neighborhood samples $W_l \in N_t$ and (b) Non-neighboring samples $W_k \in \bar{N}_t$]}
-\vspace{1.0cm}}}
+\includegraphics[width=\columnwidth]{figures/fig5_tnc.pdf}
 \caption{TNC architecture.}
 \label{fig:tnc}
 \end{figure}
@@ -528,12 +518,6 @@ Y.~Chen, M.~Orlandi, P.~M.~Rapa, S.~Benatti, L.~Benini, and Y.~Li, ``PhysioWave:
 
 \bibitem{lin2025pet}
 C.~Lin, X.~Chen, W.~Guo, N.~Jiang, D.~Farina, and J.~Su, ``A Parallel-Efficient Transformer (PET) for Hand-Kinematics Regression,'' \textit{IEEE Trans. Neural Syst. Rehabil. Eng.}, vol.~33, pp.~452--463, 2025.
-
-\bibitem{chaudhary2020simclr}
-A.~Chaudhary, ``The Illustrated SimCLR Framework,'' \textit{Amitness}, Mar.~4, 2020. [Online]. Available: \url{https://amitness.com/posts/simclr.html}. [Accessed: Apr.~21, 2026].
-
-\bibitem{kirch2023byol}
-S.~Kirch, ``BYOL Framework architecture,'' in \textit{BYOL: The Alternative to Contrastive Self-Supervised Learning}, \textit{Towards Data Science}, Sep.~2023. [Online]. Available: \url{https://towardsdatascience.com/byol-the-alternative-to-contrastive-self-supervised-learning-70366606001}. [Accessed: Apr.~21, 2026].
 
 \end{thebibliography}
 
