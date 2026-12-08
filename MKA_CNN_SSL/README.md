@@ -63,6 +63,18 @@ MyDrive/
 
 Results go to `MyDrive/mka_ssl_results/<run id>/`: `config.json`, `results.json`, `results_table.md`, figures and model weights.
 
+## Preliminary results in a few hours
+
+Set `RUN_MODE = "quick"` in section 2. It overrides the other switches (except `METHODS`) and runs:
+
+- DB7 subjects S1–S6 (of 22), all 17 gestures, `random_window` split, 90:10
+- Supervised MKA-CNN, DeepCNN and DNN (plus the DNN without ACC)
+- SimCLR, SimCLRv2, BYOL and TNC with the MKA encoder: 100 pre-training epochs (not 250), linear probe, fine-tuning
+
+Estimated time: about 3 h on a Colab T4, perhaps 1.5–2 h on an RTX A4000 (neither measured). Only `db7/S01.npz`–`S06.npz` of the cache are needed. Results go to their own `quick_…` folder.
+
+Report these as preliminary, with the subject count and epoch count. They are not comparable with the 22-subject numbers: fewer subjects means less variation to learn, and the SSL methods get far fewer training steps.
+
 ## Plan the run time
 
 Running everything takes **more than a week** of T4 time. Times from your saved runs, per split protocol on DB7:
