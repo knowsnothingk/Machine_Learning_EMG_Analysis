@@ -225,6 +225,8 @@ def run(db, root, a):
     exercises = [1] if a.classes == "B" else [1, 2]
     found = [find_files(root, e) for e in exercises]
     files = {s: [f[s] for f in found] for s in sorted(set.intersection(*map(set, found)))}
+    if a.subjects:
+        files = {s: f for s, f in files.items() if s in a.subjects}
     if not files:
         raise SystemExit(f"No S*_E{exercises}_A1.mat found under {root}. Check the path.")
     incomplete = sorted(set.union(*map(set, found)) - set(files))
@@ -274,6 +276,7 @@ def main():
     p.add_argument("--classes", choices=["13-29", "B"], default="13-29")
     p.add_argument("--filter", action="store_true")
     p.add_argument("--overwrite", action="store_true")
+    p.add_argument("--subjects", type=int, nargs="+", help="only these subject numbers")
     a = p.parse_args()
     if not (a.db7 or a.db3):
         p.error("give --db7 and/or --db3")
