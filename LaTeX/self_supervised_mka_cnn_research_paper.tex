@@ -46,7 +46,7 @@ Dhaka, Bangladesh}
 \maketitle
 
 \begin{abstract}
-The precise recognition of hand gestures using simultaneous surface electromyography (sEMG) and accelerometry (ACC) signals is a critical frontier in the development of intuitive human-computer interfaces and advanced neuroprosthetics. Current state-of-the-art deep learning architectures remain heavily bottlenecked by their reliance on massive, meticulously annotated datasets---a requirement that is both clinically prohibitive and operationally impractical in real-world medical settings. This study rigorously evaluates the capacity of Self-Supervised Learning (SSL) to bridge this fundamental ``label gap''. We present a comprehensive comparative analysis of three distinct SSL frameworks---SimCLR, BYOL, and Temporal Neighborhood Coding (TNC)---applied to multimodal physiological data from the NinaPro DB7 dataset. Proposing a Multi-Kernel Attention 1D Convolutional Neural Network (CNN) backbone as the encoder for all frameworks, we systematically benchmarked these SSL approaches against a fully supervised Multi-Kernel Attention CNN and a classical Deep Neural Network (DNN) baseline. Our results demonstrate that SSL pre-training, particularly via BYOL, achieves classification accuracies up to 98.92\%---close to fully supervised methods without any human-labeled data during pre-training. Analysis of training dynamics further reveals distinct convergence profiles for each SSL paradigm, providing mechanistic insight into how each framework captures the latent structure of myoelectric signals. This work underscores the transformative potential of self-supervised representation learning in overcoming the data-dependency constraints of modern biomedical signal processing.
+Recognising hand gestures from surface electromyography (sEMG) and accelerometry (ACC) is central to intuitive human-computer interfaces and neuroprosthetics, but supervised deep learning depends on labelled data that are costly to collect. We compare four self-supervised learning (SSL) methods---SimCLR, SimCLRv2, BYOL and Temporal Neighborhood Coding (TNC)---with a shared Multi-Kernel Attention 1D convolutional neural network (MKA-CNN) encoder on 17 gestures from all 22 subjects of NinaPro DB7. Evaluation uses whole movement repetitions that are never seen in training. After fine-tuning with all training labels, the four methods reach similar accuracies of 82.51--83.10\%, compared with 80.91\% for the MKA-CNN trained from scratch. A deeper residual CNN with 11.5 times more parameters reaches 83.88\%, and a feed-forward network on hand-crafted features reaches 82.22\%. With frozen encoders and 10\% of the labels, linear probing reaches 43.31--59.61\%, so a substantial gap to fully labelled training remains. These results indicate that SSL provides useful initial representations for multimodal gesture decoding, but does not yet remove the need for labelled data.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -60,13 +60,14 @@ Despite decades of progress, the field faces a persistent and deeply frustrating
 
 Self-Supervised Learning (SSL) offers a compelling theoretical answer to this labeling bottleneck. Rather than relying on costly human annotations, SSL frameworks employ carefully designed pretext tasks to autonomously discover the intrinsic statistical and structural regularities of raw, unlabeled data. The learned representations can then be efficiently transferred to downstream classification tasks using only a small fraction of labeled examples. Seminal SSL frameworks such as SimCLR~\cite{chen2020simclr}, which operates by maximizing agreement between two differently augmented views of the same input via contrastive loss, and BYOL~\cite{grill2020byol}, which eliminates negative pairs through an asymmetric bootstrapping mechanism, have demonstrated near-supervised-level performance on visual benchmarks. TNC~\cite{tonekaboni2021tnc}, designed with the temporal structure of physiological time-series in mind, leverages the continuity property of muscle activation patterns to define a principled self-supervised objective.
 
-To the best of our knowledge, this is the first study to conduct a controlled, head-to-head evaluation of SimCLR, BYOL, and TNC within a single unified experimental framework on the NinaPro DB7 multimodal sEMG dataset. By controlling for backbone architecture and using identical preprocessing and evaluation protocols, we isolate the contribution of each SSL paradigm to the learned representation quality. This work makes the following key contributions:
+We compare SimCLR, SimCLRv2~\cite{chen2020simclrv2}, BYOL and TNC on the NinaPro DB7 multimodal sEMG dataset, controlling the encoder architecture, preprocessing and evaluation protocol. This work makes the following contributions:
 \begin{enumerate}
-    \item We present a systematic comparison of three SSL frameworks (SimCLR, BYOL, TNC) on multimodal sEMG-ACC data using a shared Multi-Kernel Attention 1D CNN backbone;
-    \item We demonstrate that SSL pre-training achieves accuracy within 0.20\% of fully supervised methods while requiring zero labeled data during pre-training;
-    \item We provide a mechanistic analysis of training dynamics and convergence behavior unique to each SSL paradigm on physiological time-series data; and
-    \item We propose the Multi-Kernel Attention (MKA) 1D CNN, a computationally efficient architecture that achieves state-of-the-art accuracy (98.76\%) with $10.7\times$ fewer parameters than traditional deep residual networks, specially optimized for real-time edge inference.
+    \item A comparison of four SSL methods on 48-channel sEMG-ACC data from all 22 subjects, using one shared MKA 1D-CNN encoder;
+    \item An evaluation that holds out whole movement repetitions, so that no test window shares signal samples with a training window;
+    \item A label-efficiency analysis of the frozen representations using 1\% to 100\% of the labels; and
+    \item A comparison of accuracy and computational cost against a deep residual CNN and a feed-forward network on hand-crafted features.
 \end{enumerate}
+
 
 \section{Related Work}
 Recent work on sEMG-based gesture recognition has largely focused on deep learning models utilizing the high-density NinaPro DB7 dataset. The evolution of these methodologies can be categorized into standard supervised baselines, deep multimodal fusion, and emerging self-supervised foundation models.
@@ -98,88 +99,62 @@ Grill et al.~\cite{grill2020byol} subsequently introduced BYOL, which fundamenta
 Tonekaboni et al.~\cite{tonekaboni2021tnc} extended self-supervised learning explicitly to physiological time-series with TNC, leveraging the temporal smoothness inherent in continuous biosignals. TNC defines positive samples as signal windows drawn from a temporal neighborhood of the anchor window, under the assumption that physiological states evolve continuously and adjacent windows share the same underlying neuromuscular state. This principled, domain-aware approach makes TNC uniquely suited to sEMG, where a hand gesture corresponds to a sustained, temporally correlated muscle activation sequence.
 
 \subsection{Self-Supervised Learning for Biosignals}
-Recent work has begun to extend SSL to biomedical time-series beyond the imagery domain. Kang et al.~\cite{kang2025calibration} proposed a unified framework coupling self-supervised temporal-spectral pre-training with adversarial domain alignment for cross-subject sEMG recognition, achieving 89.4\% accuracy under leave-one-subject-out evaluation on NinaPro DB2---demonstrating that SSL pre-training can learn subject-invariant physiological representations. Fang et al.~\cite{fang2023mmdf} demonstrated complementary modality fusion for sEMG and ACC signals using a multi-modality deep forest architecture, further validating the informational synergy between these two signal types. Our work builds on and synthesizes these advances, providing the first rigorous SSL head-to-head comparison on NinaPro DB7.
+Recent work has begun to extend SSL to biomedical time-series beyond the imagery domain. Kang et al.~\cite{kang2025calibration} proposed a unified framework coupling self-supervised temporal-spectral pre-training with adversarial domain alignment for cross-subject sEMG recognition, achieving 89.4\% accuracy under leave-one-subject-out evaluation on NinaPro DB2---demonstrating that SSL pre-training can learn subject-invariant physiological representations. Fang et al.~\cite{fang2023mmdf} demonstrated complementary modality fusion for sEMG and ACC signals using a multi-modality deep forest architecture, further validating the informational synergy between these two signal types. Our work builds on and synthesizes these advances, providing a controlled comparison of SSL methods on NinaPro DB7.
 
 \section{Methodology}
 
 \subsection{Dataset and Multimodal Preprocessing}
-All experiments utilize Exercise B of the NinaPro DB7 (Non-Invasive Adaptive Prosthetics) dataset---a high-density, publicly available benchmark for hand gesture recognition collected under institutional ethics approval. NinaPro DB7 captures simultaneous sEMG and inertial measurement data from amputee and non-amputee subjects during structured, repetitive gesture trials. We focused exclusively on 17 movement classes corresponding to Classes 13--29 of Exercise B, encompassing a physiologically diverse movement vocabulary: isolated finger flexions and extensions, compound grip patterns, and dynamic wrist rotations spanning multiple degrees of freedom. Exercise B consists of 8 isometric and isotonic hand configurations---such as finger flexion and extension---and 9 basic movements of the wrist. Signals were recorded using a Delsys Trigno Wireless EMG system, which utilizes 12 active double-differential wireless electrodes sampled at 2~kHz. These sensors provide simultaneous surface electromyography (sEMG) and tri-axial accelerometry (ACC), capturing both the electrical activation of the forearm muscles and the resulting spatial kinematic trajectories.
+All experiments use NinaPro DB7~\cite{krasoulis2017db7}, which provides simultaneous sEMG and inertial recordings from 20 able-bodied and two amputee subjects during repeated gesture trials. We use all 22 subjects and 17 gesture classes, labelled 13--29: five wrist movements from Exercise B (13--17) and twelve grasps from Exercise C (18--29). Rest periods are excluded. Each of the 12 Delsys Trigno sensors provides one sEMG channel and a tri-axial accelerometer, giving a 48-channel input (12 sEMG and 36 ACC) at a 2~kHz sampling rate.
 
-\begin{table}[htbp]
-\caption{Supervised Classification Accuracy Across Train-Test Split Ratios on NinaPro DB7}
-\begin{center}
-\begin{tabular}{ccccc}
-\toprule
-\textbf{Split Ratio} & \textbf{TinyMyo} & \textbf{DNN} & \textbf{DeepCNN} & \textbf{MKA 1D-CNN} \\
-\midrule
-90:10 & 0.9781 & 0.9283 & 0.9803 & 0.9872 \\
-80:20 & ---    & 0.9230 & 0.9756 & \textbf{0.9876*} \\
-70:30 & ---    & 0.9113 & 0.9738 & 0.9793 \\
-60:40 & ---    & 0.8963 & 0.9659 & 0.9767 \\
-50:50 & ---    & 0.8848 & 0.9407 & 0.9550 \\
-40:60 & ---    & 0.8604 & 0.9536 & 0.9615 \\
-30:70 & ---    & 0.8288 & 0.9331 & 0.9390 \\
-20:80 & ---    & 0.7667 & 0.9061 & 0.9308 \\
-10:90 & ---    & 0.6844 & 0.8515 & 0.8875 \\
-\bottomrule
-\end{tabular}
-\label{tab:splits}
-\end{center}
-\end{table}
-
-The multimodal input stream integrates 12 high-density sEMG channels---placed circumferentially around the forearm to capture muscle activity from all major forearm compartments---and 36 accelerometry channels derived from 12 tri-axial inertial measurement units co-located with the sEMG electrodes, yielding spatial motion trajectories along all three Cartesian axes. This produces a 48-channel input that encodes a complete physiological and kinematic profile of each gesture.
-
-Raw signals underwent standardized preprocessing: bandpass filtering of sEMG between 20~Hz and 450~Hz followed by a 50~Hz notch filter to suppress power line interference; ACC signals were low-pass filtered at 10~Hz. All channels were z-score normalized per-channel per-subject to remove inter-electrode gain differences. Signals were then segmented using a 200~ms sliding window with 50\% (100~ms) overlap, a widely-validated window duration that captures the stationarity of a single gesture phase while maximizing sample diversity. This procedure yielded a total of 87,614 multivariate windows, constituting the full dataset for both unlabeled SSL pre-training and supervised benchmarking.
+The sEMG signals were band-pass filtered between 20 and 450~Hz (fourth-order Butterworth, zero phase) followed by a 50~Hz notch filter. The ACC signals were low-pass filtered at 10~Hz. Signals were segmented into 200~ms windows with a 100~ms stride, giving 87,614 windows, each assigned its majority label. Each channel was z-score normalised per subject using statistics from the training windows only.
 
 \subsection{Data Augmentation Strategy}
-To improve the robustness of self-supervised representation learning, an asymmetric augmentation strategy was used to generate two different views of each input window. A weak view was created using Gaussian jitter and amplitude scaling, preserving the main signal structure while introducing small variations. A strong view applied a richer set of transformations, including Gaussian jitter, amplitude scaling, time shifting, time masking, channel dropping, and frequency masking. These augmentations simulate realistic variations in physiological signals, such as sensor noise, gain drift, temporal misalignment, signal dropout, electrode failure, and frequency-domain disturbances. This weak-strong design encourages the model to learn stable and invariant feature representations from multimodal sEMG and accelerometer data.
+Two augmentation strengths were used. The \emph{weak} augmentation applies Gaussian jitter (standard deviation 0.03) and per-channel amplitude scaling (0.08). The \emph{strong} augmentation applies stronger jitter (0.05) and scaling (0.15), a time shift of up to 10\%, a time mask covering 10\% of the window, channel dropout with probability 0.1 and a frequency mask covering 5\% of the spectrum. SimCLR and SimCLRv2 use two strong views, BYOL uses one weak and one strong view, and TNC applies the weak augmentation.
 
 \subsection{Multi-Kernel Attention 1D CNN Architecture}
-To ensure a strictly fair and controlled comparison, all three models (SimCLR, BYOL, TNC) share an identical Multi-Kernel Attention Custom 1D CNN encoder backbone. The architecture was designed to efficiently capture multi-scale temporal features from 48-channel physiological signal windows. Table~\ref{tab:backbone} details the architectural specification.
+All SSL methods share the same encoder (Fig.~\ref{fig:mka_arch1}, Table~\ref{tab:backbone}). It has three stages of two convolutions each, with kernel sizes that decrease from stage to stage (7, 5 and 3) so that the network covers several temporal scales. A channel attention block, which reweights feature maps using their global averages, follows each of the first two stages. Global average pooling and a linear layer with batch normalisation produce a 128-dimensional representation. The supervised MKA-CNN uses the same convolutional stages with its own classification head (a 128-unit layer with ReLU and dropout 0.3, then a 17-class output) and has 515,329 parameters.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig1_mka_overview.pdf}
-\caption{Proposed Multi-Kernel Attention 1D CNN Encoder Architecture.}
+\caption{Multi-Kernel Attention 1D CNN architecture.}
 \label{fig:mka_arch1}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig2_mka_layers.pdf}
-\caption{Structural schematic and detailed layer-wise configuration of the proposed Multi-Kernel Attention (MKA) 1D CNN encoder architecture.}
+\caption{Layer-wise configuration of the MKA 1D-CNN encoder.}
 \label{fig:mka_arch2}
 \end{figure}
 
 \begin{table}[htbp]
-\caption{Multi-Kernel Attention 1D CNN Backbone Architecture}
+\caption{MKA 1D-CNN Encoder Architecture (200 ms Input)}
 \begin{center}
-\begin{tabular}{lcc}
+\begin{tabular}{lcr}
 \toprule
-\textbf{Layer} & \textbf{Output Shape} & \textbf{Params} \\
+\textbf{Layer} & \textbf{Output} & \textbf{Params} \\
 \midrule
-$\text{Conv1D}(64, k=7) + \text{BN} + \text{ReLU}$ & $(T, 64)$ & $\sim 21.5\text{ K}$ \\
-$\text{MaxPool1D}(2)$ & $(T/2, 64)$ & --- \\
-$\text{Conv1D}(128, k=5) + \text{BN} + \text{ReLU}$ & $(T/2, 128)$ & $\sim 41.1\text{ K}$ \\
-$\text{MaxPool1D}(2)$ & $(T/4, 128)$ & --- \\
-$\text{Conv1D}(256, k=3) + \text{BN} + \text{ReLU}$ & $(T/4, 256)$ & $\sim 98.6\text{ K}$ \\
-$\text{Conv1D}(256, k=3) + \text{BN} + \text{ReLU}$ & $(T/4, 256)$ & $\sim 197.1\text{ K}$ \\
-$\text{GlobalAvgPool1D}$ & $(256,)$ & --- \\
-$\text{FC}(512) + \text{BN} + \text{ReLU}$ & $(512,)$ & $\sim 131.6\text{ K}$ \\
-$\text{Dropout}(0.4)$ & $(512,)$ & --- \\
-$\text{Projection Head FC}(128)$ & $(128,)$ & $\sim 65.7\text{ K}$ \\
+Input & $48 \times 400$ & --- \\
+Conv1D(64, $k{=}7$) $\times 2$, BN, ReLU & $64 \times 400$ & 50,432 \\
+MaxPool(2), channel attention & $64 \times 200$ & 2,128 \\
+Conv1D(128, $k{=}5$) $\times 2$, BN, ReLU & $128 \times 200$ & 123,392 \\
+MaxPool(2), channel attention & $128 \times 100$ & 8,352 \\
+Conv1D(256, $k{=}3$) $\times 2$, BN, ReLU & $256 \times 100$ & 295,936 \\
+Global average pooling & 256 & --- \\
+Linear(128), BN & 128 & 33,152 \\
+\midrule
+\textbf{Total} & & \textbf{513,392} \\
 \bottomrule
 \end{tabular}
 \label{tab:backbone}
 \end{center}
 \end{table}
 
-The backbone uses batch normalization (BN) after each convolutional layer to stabilize training across the diverse batch compositions inherent to SSL. A global average pooling layer collapses the temporal dimension into a fixed-length feature vector, enabling processing of variable-length windows. During SSL pre-training, a two-layer MLP projection head maps the 512-dimensional backbone representation to a 128-dimensional latent space for contrastive/bootstrapping loss computation. During fine-tuning, the projection head is discarded and replaced with a softmax classifier over 17 gesture classes.
-
 \subsection{Self-Supervised Learning Framework Implementations}
 
-\subsubsection{SimCLR (Simple Contrastive Learning of Representations)}
-For each mini-batch of 256 signal windows, two stochastic augmented views are generated for every sample, resulting in 512 views in total. Each augmented view is passed through the online CNN encoder $f(\cdot)$ to obtain a feature representation $h$, which is then mapped to a latent vector $z$ by the MLP projection head $g(\cdot)$. The SimCLR framework (Fig.~\ref{fig:simclr}) is trained using a contrastive objective that maximizes the similarity between the two augmented views of the same original signal window while minimizing similarity with the remaining in-batch samples, which act as negative pairs. This training strategy encourages the encoder to learn discriminative and augmentation-invariant representations useful for downstream gesture classification.
+\subsubsection{SimCLR and SimCLRv2}
+Two augmented views of every window in a batch of 256 are encoded and mapped by an MLP projection head to a 128-dimensional space (Fig.~\ref{fig:simclr}). A contrastive loss pulls the two views of a window together and pushes apart the other windows in the batch. SimCLR uses a two-layer head, which is discarded after pre-training. SimCLRv2 uses a three-layer head whose first layer is retained, giving a 256-dimensional representation.
 
 \begin{figure}[htbp]
 \centering
@@ -189,11 +164,11 @@ For each mini-batch of 256 signal windows, two stochastic augmented views are ge
 \end{figure}
 
 \subsubsection{BYOL (Bootstrap Your Own Latent)}
-BYOL employs two network instances that share the CNN backbone architecture but are updated by different mechanisms. The online network $\theta$ (encoder $f_\theta$ + projector $g_\theta$ + predictor $q_\theta$) is trained via gradient descent. The target network $\xi$ (encoder $f_\xi$ + projector $g_\xi$) is updated by exponential moving average:
+BYOL uses an online network (encoder, projector and predictor) trained by gradient descent and a target network (encoder and projector) updated as an exponential moving average of the online weights (Fig.~\ref{fig:byol}):
 \begin{equation}
 \xi \leftarrow \tau \xi + (1 - \tau)\theta
 \end{equation}
-with momentum $\tau = 0.996$. This asymmetric architecture (Fig.~\ref{fig:byol}), combined with a predictor network present only in the online branch, prevents representational collapse without any negative examples. BYOL was trained for 250 epochs using LARS optimizer with learning rate 0.3 and cosine annealing.
+where the momentum $\tau$ increases from 0.996 to 1 with a cosine schedule. No negative pairs are used.
 
 \begin{figure}[htbp]
 \centering
@@ -203,7 +178,7 @@ with momentum $\tau = 0.996$. This asymmetric architecture (Fig.~\ref{fig:byol})
 \end{figure}
 
 \subsubsection{TNC (Temporal Neighborhood Coding)}
-TNC (Fig.~\ref{fig:tnc}) exploits the temporal autocorrelation structure inherent in continuous physiological signals. An anchor window $x_t$ is sampled from the signal stream. Positive (neighborhood) windows are sampled uniformly from within a temporal neighborhood $[-\Delta, +\Delta]$ of $t$, while negative (non-neighborhood) windows are sampled from the remainder of the recording. A discriminator $D(x_t, x')$ is trained to distinguish temporal neighbors from non-neighbors, with the CNN backbone serving as the shared feature extractor. The resulting representation captures the neuromuscular state manifold underlying continuous gesture sequences. TNC used the identical CNN backbone and was trained for 250 epochs with Adam optimizer, $\alpha = 5 \times 10^{-4}$.
+TNC exploits the temporal continuity of physiological signals (Fig.~\ref{fig:tnc}). For each anchor window, one neighbor is drawn from within $\pm 1{,}000$ samples (0.5~s) in the same subject's movement signal and five non-neighbors are drawn from outside this range. A two-layer discriminator is trained to tell neighbors from non-neighbors.
 
 \begin{figure}[htbp]
 \centering
@@ -213,264 +188,199 @@ TNC (Fig.~\ref{fig:tnc}) exploits the temporal autocorrelation structure inheren
 \end{figure}
 
 \subsection{Mathematical Formulations}
-The core optimization for SimCLR minimizes the Normalized Temperature-Scaled Cross-Entropy (NT-Xent) loss. For a positive pair $(i, j)$ in a batch of $2N$ augmented views, the per-pair loss is:
+SimCLR and SimCLRv2 minimise the Normalized Temperature-Scaled Cross-Entropy (NT-Xent) loss. For a positive pair $(i, j)$ in a batch of $2N$ augmented views:
 \begin{equation}
 \ell_{i,j} = -\log \frac{\exp(\text{sim}(z_i, z_j)/\tau)}{\sum_{k=1}^{2N} \mathbb{I}_{[k \neq i]} \exp(\text{sim}(z_i, z_k)/\tau)}
 \end{equation}
-where $\tau = 0.1$ is the temperature hyperparameter, $z_i$ and $z_j$ are $L_2$-normalized projected representations of two augmented views of the same window, $\text{sim}(\cdot, \cdot)$ denotes cosine similarity, and the denominator sums over all $2N$ samples in the batch except the anchor $i$ itself. The final batch loss averages $\ell_{i,j}$ over all positive pairs $(i, j)$ and $(j, i)$.
+where $\tau = 0.1$ is the temperature, $z$ denotes the projected representations and $\text{sim}(\cdot, \cdot)$ is cosine similarity.
 
-The BYOL regression loss computes a normalized Mean Squared Error between the online prediction and the target projection, encouraging representational consistency under augmentation without contrastive negatives~\cite{grill2020byol}:
+The BYOL regression loss~\cite{grill2020byol} is
 \begin{equation}
 \mathcal{L}^{\text{BYOL}} = 2 - 2 \cdot \frac{\langle q_\theta(z_\theta), z'_\xi \rangle}{\|q_\theta(z_\theta)\|_2 \cdot \|z'_\xi\|_2}
 \end{equation}
-where $q_\theta$ is the online predictor and $z'_\xi$ is the stop-gradient target projection.
+where $q_\theta$ is the online predictor and $z'_\xi$ is the stop-gradient target projection. The loss is averaged over both assignments of the two views.
 
 The TNC objective is a binary cross-entropy discriminator loss~\cite{tonekaboni2021tnc}:
 \begin{equation}
-\mathcal{L}^{\text{TNC}} = \mathbb{E}\left[\log D(x_t, x_{t+\delta})\right] + \mathbb{E}\left[\log\left(1 - D(x_t, x')\right)\right]
+\mathcal{L}^{\text{TNC}} = -\mathbb{E}\left[\log D(x_t, x_{+})\right] - \mathbb{E}\left[\log\left(1 - D(x_t, x_{-})\right)\right]
 \end{equation}
-where $D(\cdot, \cdot)$ is a binary discriminator operating on backbone representations, $x_{t+\delta}$ is a temporal neighbor window, and $x'$ is a non-neighbor window sampled outside the neighborhood $\Delta$.
+where $D(\cdot,\cdot)$ operates on encoder representations, $x_{+}$ is a neighbor and $x_{-}$ a non-neighbor of the anchor $x_t$.
 
 \subsection{Supervised Baselines}
-Four supervised baselines are employed to contextualize the performance of the self-supervised frameworks:
 \begin{itemize}
-    \item \textbf{Proposed MKA-CNN (Multi-Kernel Attention CNN):} Our primary architecture, utilizing hierarchical kernels and spatial-temporal attention. It is trained end-to-end on raw windows to represent the optimized performance ceiling for edge-deployable encoders.
-    \item \textbf{DeepCNN (Deep Residual 1D CNN):} A high-capacity baseline consisting of a deep 1D convolutional residual network with 5,941,649 parameters. It represents the ``brute-force'' deep learning approach, trading high computational cost for raw classification accuracy.
-    \item \textbf{TinyMyo (Transformer-Encoder Foundation Model):} A compact foundation model architecture proposed by Fasulo et al.~\cite{fasulo2025tinymyo}. Utilizing a transformer-encoder backbone with approximately 3.6 million parameters, it serves as a modern non-convolutional benchmark that leverages self-attention mechanisms to capture temporal dependencies in physiological signals.
-    \item \textbf{DNN (Feed-Forward DNN):} A classical baseline reproducing the work of Sri-iesaranusorn et al.~\cite{sri2021dnn}. It uses a 3-layer feed-forward network (376,081 parameters) operating on 126 hand-crafted time-domain features (RMS, MAV, WL), representing the performance achievable without end-to-end representation learning.
+    \item \textbf{MKA-CNN:} The proposed architecture trained from scratch on raw windows.
+    \item \textbf{DeepCNN:} A deep residual 1D CNN with 5,941,649 parameters.
+    \item \textbf{DNN:} A feed-forward network following Sri-iesaranusorn et al.~\cite{sri2021dnn} (376,081 parameters) on 336 hand-crafted features: seven per channel (root mean square, mean absolute value, two mean-absolute-value slopes, zero crossings, slope sign changes and waveform length). It was also trained on the sEMG features alone to measure the contribution of ACC.
 \end{itemize}
 
-\subsection{Mathematical Proof of Architectural Efficiency and Parameter Analysis}
-To mathematically validate the efficiency of the proposed MKA-CNN for real-time edge deployment, we calculate the architectural parameter complexity ($\Theta$). The total parameter counts for the baseline models are defined as follows:
-\begin{align}
-\Theta_{\text{DeepCNN}} &= 5,941,649 \\
-\Theta_{\text{TinyMyo}} &\approx 3,600,000 \\
-\Theta_{\text{MKA}} &= 555,328
-\end{align}
-
-For convolutional and dense layers, parameter counts follow:
-\begin{equation}
-\text{Params}_{\text{Conv}} = (K \times C_{\text{in}} + 1) \times C_{\text{out}}
-\end{equation}
-\begin{equation}
-\text{Params}_{\text{Dense}} = (\text{input\_units} + 1) \times \text{output\_units}
-\end{equation}
-
-The baseline Deep Residual CNN relies on dense residual stacking across four deep stages, resulting in a massive accumulation of trainable weights ($\Theta_{\text{DeepCNN}} = 5,941,649$). Conversely, our proposed MKA-CNN utilizes hierarchical kernel scaling ($K = 7, 5, 3$) paired with spatial-temporal attention mechanisms. This allows the network to bypass extreme depth while maintaining high representational capacity.
+\subsection{Computational Complexity}
+Table~\ref{tab:complexity} compares model size and cost. The MKA-CNN has 11.5 times fewer parameters than DeepCNN and needs about 2.9 times fewer floating-point operations. It is larger than the feed-forward DNN, although the DNN figures exclude feature extraction.
 
 \begin{table}[htbp]
-\caption{Layer-by-Layer Parameter Calculation for MKA-CNN}
-\begin{center}
-\begin{tabular}{llr}
-\toprule
-\textbf{Layer} & \textbf{Calculation} & \textbf{Parameters} \\
-\midrule
-$L_1$ (Conv1D) & $(7 \times 48 + 1) \times 64 = (336 + 1) \times 64$ & 21,568 \\
-$L_2$ (Conv1D) & $(5 \times 64 + 1) \times 128 = (320 + 1) \times 128$ & 41,088 \\
-$L_3$ (Conv1D) & $(3 \times 128 + 1) \times 256 = (384 + 1) \times 256$ & 98,560 \\
-$L_4$ (Conv1D) & $(3 \times 256 + 1) \times 256 = (768 + 1) \times 256$ & 196,864 \\
-$L_5$ (FC\_Dense) & $(256 + 1) \times 512 = 257 \times 512$ & 131,584 \\
-$L_6$ (FC\_Proj) & $(512 + 1) \times 128 = 513 \times 128$ & 65,664 \\
-\midrule
-\textbf{Total ($\Theta_{\text{MKA}}$)} & $\sum_{i=1}^{6} L_i$ & \textbf{555,328} \\
-\bottomrule
-\end{tabular}
-\label{tab:param_calc}
-\end{center}
-\end{table}
-
-The total parameter complexity is strictly bounded to:
-\begin{equation}
-\Theta_{\text{MKA}} = \sum_{i=1}^{6} L_i = 555,328
-\end{equation}
-
-The architectural efficiency gain ($\eta$) achieved by the proposed MKA-CNN is mathematically proven as:
-\begin{equation}
-\eta = \frac{\Theta_{\text{DeepCNN}}}{\Theta_{\text{MKA}}} = \frac{5,941,649}{555,328} \approx 10.69933
-\end{equation}
-
-In addition to this $10.7\times$ reduction in spatial complexity, the MKA-CNN exhibits extreme computational efficiency. The floating-point operations (FLOPs) required to process a single 200~ms multimodal window (48 channels) is approximately:
-\begin{equation}
-\text{FLOPs} \approx 0.076\text{ GFLOPs}
-\end{equation}
-This translates to an empirical test-set inference time of 1.10~ms per window on standard hardware, which is well within the 10~ms ultra-low latency threshold mandatory for fluid, real-time neuro-prosthetic control.
-
-\begin{table}[htbp]
-\caption{Architectural Complexity Comparison}
+\caption{Computational Cost for One 200 ms Window}
 \begin{center}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{lcccc}
+\begin{tabular}{lccc}
 \toprule
-\textbf{Metric} & \textbf{Paper DNN} & \textbf{Deep Residual CNN} & \textbf{TinyMyo~\cite{fasulo2025tinymyo}} & \textbf{MKA-CNN (Proposed)} \\
+\textbf{Metric} & \textbf{DNN} & \textbf{DeepCNN} & \textbf{MKA-CNN} \\
 \midrule
-Total Parameters & 376,081 & 5,941,649 & $\sim 3.6\text{M}$ & \textbf{555,328} \\
-Architecture Type & Feed-Forward & 1D-CNN (Residual) & Transformer & 1D-CNN (Attention) \\
-Input Format & Hand-crafted & Raw Signals & Raw Signals & Raw Signals \\
-Efficiency Gain ($\eta$) & --- & Baseline & $\approx 1.65\times$ & $\mathbf{\approx 10.7\times}$ \\
-FLOPs (per window) & Negligible & $\sim 0.876\text{ GFLOPs}$ & $\sim 0.450\text{ GFLOPs}$ & \textbf{0.076 GFLOPs} \\
-Inference Time & $< 0.5\text{ ms}$ & $\sim 12.4\text{ ms}$ & $\sim 6.8\text{ ms}$ & \textbf{1.10 ms} \\
+Parameters & 376,081 & 5,941,649 & 515,329 \\
+GFLOPs & 0.001$^{\dagger}$ & 0.427 & 0.148 \\
+CPU latency (ms) & 0.3$^{\dagger}$ & 7.5 & 3.2 \\
+GPU latency (ms) & 0.4$^{\dagger}$ & 3.2 & 1.3 \\
 \bottomrule
+\multicolumn{4}{l}{$^{\dagger}$Network only, without feature extraction.}
 \end{tabular}%
 }
 \label{tab:complexity}
 \end{center}
 \end{table}
 
-The $10.7\times$ parameter reduction validates MKA-CNN as an edge-deployable architecture: 555,328 parameters require less than 2~MB of storage (float32), making it feasible for microcontroller-class hardware without quantization.
-
 \section{Experimental Setup}
 
 \subsection{Data Partitioning}
-The 87,614 multimodal windows were partitioned using a stratified 90:10 train-test split, preserving the original class distribution in both folds (approximately 5,155 windows per class). To mitigate temporal autocorrelation leakage between training and evaluation sets---a critical but frequently overlooked issue in sliding-window biomedical signal classification---we enforced a 1-second buffer zone between training and test contiguous signal segments. No subject-specific normalization statistics from the test set were used during preprocessing.
+Data were split by movement repetition (one subject performing one gesture once), not by individual window. For each gesture, about 10\% of the repetitions were randomly held out for testing and part of the remainder for validation. Windows that crossed a repetition or label boundary were discarded, leaving 83,184 of the 87,614 windows. All models were evaluated on the same 7,998 test windows, none of which shares samples with a training or validation window. The SSL methods used 66,815 training and 8,371 validation windows, and the supervised models used 67,455 training windows. The split is subject-dependent: every subject contributes to training and testing.
 
-SSL pre-training was performed exclusively on the unlabeled training partition (78,852 windows) with all label information withheld. Following pre-training, performance was evaluated under two protocols:
+\subsection{Training Protocol}
+\textbf{Pre-training} used the training windows without labels for 100 epochs with Adam (learning rate $3 \times 10^{-4}$, or $5 \times 10^{-4}$ for TNC; weight decay $10^{-4}$), a 10-epoch warm-up, cosine decay, batch size 256 and gradient accumulation over four batches. The weights with the lowest validation loss were kept. Representations were then evaluated in two ways:
 \begin{enumerate}
-    \item \textbf{Linear Probing:} The SSL backbone is frozen; a single linear classifier (Dense layer with softmax) is appended and trained on 10\% of labeled training data for 50 epochs. This probes the quality of the frozen representation directly.
-    \item \textbf{Fine-tuning:} The full network (backbone + linear head) is fine-tuned end-to-end on the full labeled training set for 100 epochs with a cosine-annealed learning rate initialized at $10^{-4}$. This evaluates the upper bound of SSL transfer performance.
+    \item \textbf{Linear probing:} the encoder is frozen and a logistic regression classifier is fitted to its features using 1\%, 5\%, 10\%, 25\%, 50\% or all of the labels.
+    \item \textbf{Fine-tuning:} the encoder and a linear classifier are trained together on all training labels with Adam (encoder $10^{-4}$, classifier $10^{-3}$), cosine decay and early stopping (at most 100 epochs).
 \end{enumerate}
 
+\textbf{Supervised models} were trained with batch size 256 and early stopping, keeping the weights with the lowest validation loss. The MKA-CNN and DeepCNN used Adam ($10^{-3}$, weight decay $10^{-4}$) with cosine decay; the DNN used Adam ($5 \times 10^{-3}$, weight decay $10^{-5}$).
+
 \subsection{Hardware and Implementation}
-All experiments were implemented in Python 3.10 using PyTorch 2.1.0. Training was conducted on a workstation equipped with dual NVIDIA T4 GPUs (16~GB VRAM each) with mixed-precision (FP16) training. Wall-clock pre-training times were approximately 4.2~hours (SimCLR), 5.1~hours (BYOL), and 3.6~hours (TNC) per 250/150 epochs respectively. Fine-tuning required less than 45~minutes per model. For reproducibility, all random seeds were fixed at 42 across NumPy, PyTorch, and CUDA subsystems.
+Experiments were implemented in PyTorch 2.11 and run on one NVIDIA T4 GPU (Kaggle) with mixed-precision training. The random seed was fixed at 42. Accuracy, weighted precision, recall and F1-score are reported, together with the mean and standard deviation of accuracy across subjects.
 
 \section{Experimental Results}
 
-\subsection{Linear Probing Performance}
-Table~\ref{tab:linear_probe} presents linear probing accuracy across all models evaluated with frozen SSL backbones. This protocol directly measures the quality of self-supervised representations before any downstream fine-tuning. Even under this conservative evaluation, all three SSL frameworks perform strongly, demonstrating that the learned representations are already highly linearly separable by gesture class.
+\subsection{Supervised Baselines}
+Table~\ref{tab:supervised} shows the supervised results. DeepCNN is the most accurate, followed by the DNN and the MKA-CNN. Removing ACC lowers the DNN accuracy from 82.22\% to 66.75\%, which shows that accelerometry contributes substantially to recognition.
 
 \begin{table}[htbp]
-\caption{Linear Probing Accuracy on NinaPro DB7}
+\caption{Supervised Classification on Held-Out Repetitions (\%)}
 \begin{center}
-\begin{tabular}{lc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
 \toprule
-\textbf{Model Architecture} & \textbf{Accuracy (\%)} \\
+\textbf{Model} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{Per subject} \\
 \midrule
-SimCLR (Linear Probe, 10\% labels) & 68.75 \\
-TNC (Linear Probe, 10\% labels) & \textbf{74.24} \\
-BYOL (Linear Probe, 10\% labels) & 66.45 \\
+DeepCNN & \textbf{83.88} & 84.25 & 83.88 & 83.90 & $84.2 \pm 10.2$ \\
+DNN (sEMG + ACC) & 82.22 & 82.56 & 82.22 & 82.27 & $82.2 \pm 8.6$ \\
+MKA-CNN & 80.91 & 81.51 & 80.91 & 81.01 & $80.7 \pm 8.5$ \\
+DNN (sEMG only) & 66.75 & 67.11 & 66.75 & 66.70 & $67.6 \pm 9.9$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
+\label{tab:supervised}
+\end{center}
+\end{table}
+
+\subsection{Linear Probing Performance}
+Table~\ref{tab:linear_probe} shows linear probing accuracy with frozen encoders. SimCLRv2 gives the highest accuracy at every label fraction. BYOL is clearly the weakest under this protocol. With 10\% of the labels, accuracy ranges from 43.31\% to 59.61\%.
+
+\begin{table}[htbp]
+\caption{Linear Probing Accuracy (\%) by Fraction of Labels}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Method} & \textbf{1\%} & \textbf{5\%} & \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{All$^{\dagger}$} \\
+\midrule
+SimCLR & 39.23 & 55.31 & 58.83 & 60.88 & 62.45 & 63.09 \\
+SimCLRv2 & \textbf{44.35} & \textbf{56.38} & \textbf{59.61} & \textbf{62.77} & \textbf{63.95} & \textbf{66.25} \\
+BYOL & 35.62 & 44.72 & 43.31 & 45.82 & 46.36 & 57.63 \\
+TNC & 42.41 & 52.45 & 55.31 & 57.66 & 59.63 & 63.29 \\
+\bottomrule
+\multicolumn{7}{l}{$^{\dagger}$Training and validation labels, regularisation chosen on validation.}
+\end{tabular}%
+}
 \label{tab:linear_probe}
 \end{center}
 \end{table}
 
 \subsection{Fine-tuning Performance}
-Table~\ref{tab:finetune} presents classification accuracies following full end-to-end fine-tuning of the SSL backbone plus a linear softmax head on the complete labeled training partition. The convergence of SSL fine-tuned performance toward the fully supervised ceiling is the central empirical result of this work.
+Table~\ref{tab:finetune} shows accuracy after fine-tuning with all training labels. The four methods lie within 0.6 percentage points of each other. All exceed the MKA-CNN trained from scratch, by 1.6 to 2.2 points, but remain below DeepCNN.
 
 \begin{table}[htbp]
-\caption{Classification Accuracy on NinaPro DB7 (Fine-tuned)}
+\caption{Fine-tuned SSL Classification on Held-Out Repetitions (\%)}
 \begin{center}
-\begin{tabular}{lc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
 \toprule
-\textbf{Model Architecture} & \textbf{Accuracy (\%)} \\
+\textbf{Method} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{Per subject} \\
 \midrule
-SimCLRv2 (Fine-tuned SSL) & 98.36 \\
-TNC (Fine-tuned SSL) & 98.68 \\
-BYOL (Fine-tuned SSL) & \textbf{98.92} \\
+SimCLR & 82.51 & 82.75 & 82.51 & 82.53 & $82.7 \pm 9.8$ \\
+SimCLRv2 & 82.67 & 83.13 & 82.67 & 82.70 & $83.0 \pm 9.6$ \\
+BYOL & \textbf{83.10} & 83.54 & 83.10 & 83.11 & $83.2 \pm 9.3$ \\
+TNC & 82.88 & 83.09 & 82.88 & 82.90 & $83.4 \pm 9.1$ \\
+\midrule
+MKA-CNN (from scratch) & 80.91 & 81.51 & 80.91 & 81.01 & $80.7 \pm 8.5$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \label{tab:finetune}
 \end{center}
 \end{table}
 
-Among the self-supervised learning methods evaluated with the proposed Multi-Kernel Attention CNN backbone, BYOL achieved the highest fine-tuned classification accuracy, reaching 98.92\% on the 90:10 train-test split. TNC followed with 98.68\%, while SimCLRv2 achieved 98.36\% and SimCLRv1 achieved 98.12\%. These results indicate that, after end-to-end supervised adaptation, BYOL yields the strongest downstream performance with the proposed encoder.
-
-\begin{table}[htbp]
-\caption{Fine-Tune Accuracy Across SSL Methods and Encoder Backbones}
-\begin{center}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{llcccccc}
-\toprule
-\textbf{SSL Method} & \textbf{Backbone} & \textbf{Acc.} & \textbf{Prec.} & \textbf{Recall} & \textbf{Weighted F1} & \textbf{Best?} & \textbf{Rank} \\
-\midrule
-SimCLR1 & ResNet 1D & 0.9833 & 0.9834 & 0.9833 & 0.9833 & & 1 \\
-SimCLR1 & MKA CNN 1D & 0.9812 & 0.9813 & 0.9812 & 0.9812 & & 2 \\
-SimCLR1 & DNN & 0.8669 & 0.8676 & 0.8669 & 0.8669 & & 3 \\
-SimCLR2 & ResNet 1D & 0.9821 & 0.9822 & 0.9821 & 0.9821 & & 4 \\
-SimCLR2 & MKA CNN 1D & 0.9836 & 0.9836 & 0.9836 & 0.9836 & & 5 \\
-SimCLR2 & DNN & 0.8657 & 0.8666 & 0.8657 & 0.8657 & & 6 \\
-BYOL & ResNet 1D & 0.9868 & 0.9868 & 0.9868 & 0.9868 & * & 7 \\
-BYOL & MKA CNN 1D & \textbf{0.9892} & \textbf{0.9892} & \textbf{0.9892} & \textbf{0.9892} & * & 8 \\
-BYOL & DNN & 0.8553 & 0.8566 & 0.8553 & 0.8554 & & 9 \\
-TNC & ResNet 1D & 0.9840 & 0.9841 & 0.9840 & 0.9840 & & 10 \\
-TNC & MKA CNN 1D & 0.9868 & 0.9868 & 0.9868 & 0.9868 & * & 11 \\
-TNC & DNN & 0.9069 & 0.9075 & 0.9069 & 0.9069 & & 12 \\
-\bottomrule
-\end{tabular}%
-}
-\label{tab:all_backbones}
-\end{center}
-\end{table}
-
-\subsection{Training Dynamics Analysis}
-Analysis of loss curves over training epochs revealed markedly distinct convergence behaviors across SSL frameworks. BYOL exhibited the most stable and monotonic loss descent---a direct consequence of its momentum-updated target network, which provides a smooth, slowly-evolving training signal insulated from the stochasticity of individual mini-batch compositions. This stability is particularly advantageous for physiological signals where batch-level class imbalance can be severe.
-
-TNC demonstrated rapid initial convergence driven by the richness of temporal neighborhood information in the continuous sEMG recording. The neighborhood sampling strategy effectively provides a dense supervision signal, as every window has well-defined temporal neighbors. Loss variance was low throughout training, consistent with the absence of hard negative mining challenges that affect contrastive methods.
-
-SimCLR exhibited characteristic early-epoch variance in NT-Xent loss---an expected property of contrastive learning where the difficulty of negative samples varies substantially with batch composition. However, BYOL converged decisively, ultimately achieving the highest fine-tuned accuracy among SSL methods (98.92\%). This suggests that its bootstrap-based learning strategy was effective in capturing meaningful and stable features from the multimodal signals, resulting in more separable and discriminative gesture-class representations in the latent space.
+\subsection{Training Dynamics and Learned Representations}
+Fig.~\ref{fig:ssl_loss} shows the pre-training losses; their values are not comparable between methods because the objectives differ. SimCLR and SimCLRv2 show a large gap between training and validation loss. The BYOL loss falls close to zero for both, and the TNC validation loss reaches its minimum at epoch 69 while its training loss keeps decreasing.
 
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\columnwidth}{\centering\vspace{1.2cm}
-\textit{[Figure 6: SSL Pre-training Loss Curves (Train vs. Val over 250 epochs) for BYOL, TNC, and SimCLRv2]}
-\vspace{1.2cm}}}
-\caption{Training loss curves comparing convergence profiles of SimCLR, BYOL, and TNC over training epochs.}
+\includegraphics[width=\columnwidth]{figures/fig6_ssl_loss.pdf}
+\caption{Self-supervised pre-training and validation loss over 100 epochs.}
 \label{fig:ssl_loss}
 \end{figure}
 
+Fig.~\ref{fig:tsne} visualises test representations from the fine-tuned BYOL encoder. Many gestures form distinct groups, while some, such as G19 and G20 or G16 and G17, overlap.
+
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\columnwidth}{\centering\vspace{1.2cm}
-\textit{[Figure 7: t-SNE visualization of the 17-class gesture embedding space (G13--G29) from the fine-tuned BYOL SSL backbone]}
-\vspace{1.2cm}}}
-\caption{t-SNE visualization of the 17-class gesture embedding space from the fine-tuned SSL backbone, demonstrating tight, well-separated class clusters.}
+\includegraphics[width=\columnwidth]{figures/fig7_tsne_byol.png}
+\caption{t-SNE of 3,000 test windows encoded by the fine-tuned BYOL encoder, coloured by gesture (G13--G29).}
 \label{fig:tsne}
 \end{figure}
 
+For the supervised MKA-CNN, the validation loss was lowest at epoch 9 (Fig.~\ref{fig:sup_curves}) and rose afterwards, while validation accuracy continued to improve from about 84\% to 88\%. Selecting the model by validation loss may therefore understate its accuracy. Its confusion matrix (Fig.~\ref{fig:conf_mat}) shows the lowest recall for G22 (64.5\%) and G20 (69.4\%), and the highest for G15 (94.6\%). The most frequent errors are G20 predicted as G19 (24.8\%), G18 as G19 (14.7\%) and G29 as G28 (12.9\%).
+
 \begin{figure}[htbp]
 \centering
-\fbox{\parbox{0.9\columnwidth}{\centering\vspace{1.0cm}
-\textit{[Figure 8: Learning Curve (Loss) and Learning Curve (Accuracy) over 150 epochs for supervised MKA-CNN at 90:10 split]}
-\vspace{1.0cm}}}
-\caption{Training and validation learning curves (Loss and Accuracy) of the supervised MKA-CNN model on the NinaPro DB7 dataset using a 90:10 split ratio.}
+\includegraphics[width=\columnwidth]{figures/fig8_supervised_curves.pdf}
+\caption{Learning curves of the supervised MKA-CNN. The dotted line marks the selected epoch.}
 \label{fig:sup_curves}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure*}[htbp]
 \centering
-\fbox{\parbox{0.9\columnwidth}{\centering\vspace{1.0cm}
-\textit{[Figure 9: Confusion Matrix (Count) and Confusion Matrix (Normalised) across classes G13--G29 on NinaPro DB7 test set]}
-\vspace{1.0cm}}}
-\caption{Confusion matrices for the fully supervised MKA-CNN on the NinaPro DB7 test set.}
+\includegraphics[width=\textwidth]{figures/fig9_confusion.pdf}
+\caption{Confusion matrices of the supervised MKA-CNN on the test set.}
 \label{fig:conf_mat}
-\end{figure}
+\end{figure*}
 
 \section{Discussion}
 
-\subsection{The SSL-Supervised Performance Gap}
-The small accuracy difference between the fully supervised MKA-CNN (98.76\%) and fine-tuned BYOL (98.92\%) is a key finding of this work. BYOL slightly outperformed the supervised model by 0.16\%--0.20\% after fine-tuning, which corresponds to only a few misclassified samples out of 8,761 test windows. This difference is very small and likely within normal variation.
+\subsection{Effect of Self-Supervised Pre-training}
+Fine-tuning a pre-trained encoder gave 1.6 to 2.2 points higher accuracy than training the MKA-CNN from scratch. This is encouraging but modest. The two settings also differ in classification head and optimiser settings, and selecting by validation loss may have disadvantaged the model trained from scratch, so the difference cannot be attributed to pre-training alone, and it is small compared with the variation between subjects (standard deviation of about 9 points). The fine-tuned models used all training labels, so these results do not by themselves show a saving in annotation.
 
-This result is particularly remarkable because the supervised CNN had direct access to the gesture labels for all 78,852 training windows during training, while BYOL pre-training used zero labels. BYOL learned by comparing different augmented views of the same signal and trying to make their representations similar. Even without labels, BYOL was able to learn useful features and produce slightly better performance than the fully supervised model.
+\subsection{Comparison of SSL Methods}
+After fine-tuning, the four methods are practically equivalent, and a single run does not support ranking them. Differences appear with frozen encoders: SimCLRv2 gives the most linearly separable representation and BYOL the least. The very low BYOL loss together with its weak probe accuracy may point to a less informative representation, but we did not investigate the cause.
 
-\subsection{Framework-Specific Behavioral Characteristics}
-The ranking $\text{BYOL} > \text{TNC} > \text{SimCLRv2}$ in fine-tuned accuracy ($98.92\% > 98.68\% > 98.36\%$) reflects subtle but meaningful differences in how each framework structures the learned representational space for sEMG data. BYOL's non-contrastive approach trades some discriminability for training stability---a worthwhile trade-off in data-scarce clinical regimes where consistent training behavior is more practically valuable than marginal accuracy gains.
+\subsection{Accuracy and Cost}
+The MKA-CNN did not achieve the highest accuracy. DeepCNN was about 3 points more accurate than the supervised MKA-CNN but has 11.5 times as many parameters. The DNN with hand-crafted features was also slightly more accurate and is smaller, although it requires feature extraction. The MKA-CNN is therefore best viewed as a compact raw-signal encoder that can be pre-trained without labels.
 
-TNC's temporally aware objective produces representations that respect the physiological continuity of gesture sequences, which may be advantageous in streaming or real-time settings where gesture transitions matter.
-
-SimCLR's contrastive formulation enforces explicit separation between all gesture classes simultaneously in each mini-batch, producing maximally discriminative clusters.
-
-\subsection{Implications for Clinical Deployment}
-The clinical implications of this work are substantial. Current prosthetic control systems require extensive, burdensome user-specific calibration sessions to collect labeled data before deployment. An SSL backbone pre-trained on large, unlabeled sEMG archives from diverse users could serve as a universal feature extractor, requiring only a brief, minimal-label fine-tuning phase per new user. Our results suggest that a TNC- or SimCLR-pre-trained backbone requires as few as 10\% of labeled samples (linear probing: 74.24\% and 68.75\%, respectively) to capture substantial discriminative structure without updating backbone weights.
+\subsection{Evaluation Protocol}
+Our accuracies are lower than many values reported for DB7. Direct comparison is not appropriate, since studies differ in gesture set, window length, subjects and data splitting. In particular, randomly splitting overlapping windows places almost identical signal in the training and test sets and can inflate accuracy considerably. Holding out whole repetitions avoids this.
 
 \subsection{Limitations and Future Work}
-Several limitations of the present study warrant acknowledgment. First, all experiments were conducted within a single dataset (NinaPro DB7), and generalizability to other sEMG hardware, electrode configurations, or subject populations (e.g., amputees vs. non-amputees) remains to be demonstrated. Second, we evaluated performance under a subject-dependent split (data from all subjects in both train and test); a subject-independent (leave-one-subject-out) evaluation would more directly address the inter-subject generalization challenge central to clinical deployment. Third, real-time deployment on embedded prosthetic hardware introduces latency and power constraints not addressed here.
+All results come from one dataset, one random seed and one train-test split. The evaluation is subject-dependent; leave-one-subject-out testing is needed to assess generalisation to new users. A control that trains from scratch with the same head and schedule as fine-tuning, and fine-tuning with limited labels, are needed to establish whether SSL reduces the amount of annotation required. Longer pre-training, other encoders and amputee-specific analysis also remain for future work.
 
 \section{Conclusion}
-This paper presented a systematic, backbone-controlled comparison of three self-supervised learning frameworks---SimCLR, BYOL, and TNC---for multimodal sEMG-ACC gesture recognition on the NinaPro DB7 dataset. Our principal finding is that SSL pre-training, particularly via BYOL, achieves fine-tuned classification accuracy (98.92\%) despite requiring zero labeled data during the representation learning phase. This represents a fundamental demonstration that the structural regularities of human hand gesture neuromuscular activity are richly encoded in raw, unlabeled multimodal signals, and that current SSL frameworks are sufficiently powerful to discover and encode these regularities in transferable representations.
-
-The convergence behavior analysis further revealed that each SSL paradigm interacts differently with the statistical properties of sEMG---BYOL for stability, TNC for temporal coherence, SimCLR for discriminability---providing a practical guide for framework selection in downstream applications. Taken together, these results establish SSL as a mature and clinically viable paradigm for biomedical signal processing, paving the way for scalable, label-efficient neuroprosthetics trained on the vast repositories of unlabeled physiological data generated daily in clinical environments. Future work will pursue subject-independent evaluation, domain adaptation to amputee populations, and on-device quantization of frozen SSL backbones for real-time prosthetic inference at the edge.
+We compared SimCLR, SimCLRv2, BYOL and TNC with a shared Multi-Kernel Attention 1D CNN for multimodal sEMG-ACC gesture recognition on all 22 subjects of NinaPro DB7, testing on held-out movement repetitions. Fine-tuned SSL models reached 82.51--83.10\% accuracy, slightly above the same architecture trained from scratch (80.91\%) and slightly below a much larger residual CNN (83.88\%). Frozen representations with few labels remained well below fully labelled training. SSL is therefore a promising but not yet sufficient route to label-efficient gesture decoding. Future work will focus on subject-independent evaluation, controlled label-efficiency experiments and amputee users.
 
 \section*{Acknowledgment}
-The authors sincerely thank the Department of Computer Science and Engineering at East West University for the academic environment and computational resources that made this research possible. The NinaPro consortium is gratefully acknowledged for publicly releasing the DB7 dataset under open-access terms. The authors declare no conflicts of interest.
+The authors sincerely thank the Department of Computer Science and Engineering at East West University for its academic support. The experiments were run on Kaggle computing resources. The NinaPro consortium is gratefully acknowledged for publicly releasing the DB7 dataset. The authors declare no conflicts of interest.
 
 \begin{thebibliography}{17}
 
@@ -518,6 +428,12 @@ Y.~Chen, M.~Orlandi, P.~M.~Rapa, S.~Benatti, L.~Benini, and Y.~Li, ``PhysioWave:
 
 \bibitem{lin2025pet}
 C.~Lin, X.~Chen, W.~Guo, N.~Jiang, D.~Farina, and J.~Su, ``A Parallel-Efficient Transformer (PET) for Hand-Kinematics Regression,'' \textit{IEEE Trans. Neural Syst. Rehabil. Eng.}, vol.~33, pp.~452--463, 2025.
+
+\bibitem{chen2020simclrv2}
+T.~Chen, S.~Kornblith, K.~Swersky, M.~Norouzi, and G.~Hinton, ``Big Self-Supervised Models are Strong Semi-Supervised Learners,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol.~33, pp.~22243--22255, 2020.
+
+\bibitem{krasoulis2017db7}
+A.~Krasoulis, I.~Kyranou, M.~S.~Erden, K.~Nazarpour, and S.~Vijayakumar, ``Improved Prosthetic Hand Control With Concurrent Use of Myoelectric and Inertial Measurements,'' \textit{J. NeuroEng. Rehabil.}, vol.~14, Art.~71, 2017.
 
 \end{thebibliography}
 
