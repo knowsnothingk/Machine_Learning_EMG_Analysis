@@ -12,41 +12,25 @@
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
+\newcommand{\authorcell}[2]{\begin{tabular}[t]{@{}c@{}}\textbf{#1}\\#2\end{tabular}}
+
 \begin{document}
 
 \title{Self-Supervised MKA-CNN: A Label-Efficient Multi-Kernel Attention Framework for Multimodal Gesture Decoding}
 
 \author{
-\IEEEauthorblockN{Safa Islam}
-\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\
-\textit{East West University}\\
-Dhaka, Bangladesh}
-\and
-\IEEEauthorblockN{Md. Shabbir Mia}
-\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\
-\textit{East West University}\\
-Dhaka, Bangladesh}
-\and
-\IEEEauthorblockN{Atkiya Maisha}
-\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\
-\textit{East West University}\\
-Dhaka, Bangladesh}
-\and
-\IEEEauthorblockN{Mohua Akter}
-\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\
-\textit{East West University}\\
-Dhaka, Bangladesh}
-\and
-\IEEEauthorblockN{Dr. Raihan Ul Islam}
-\IEEEauthorblockA{\textit{Dept. of Computer Science and Engineering} \\
-\textit{East West University}\\
-Dhaka, Bangladesh}
+\authorcell{Farzana Yeasmin Keya}{ID: 2023-3-60-245}\hspace{2em}%
+\authorcell{Shimul Kumar}{ID: 2023-3-60-157}\hspace{2em}%
+\authorcell{Shormin Fiza}{ID: 2023-3-60-243}\hspace{2em}%
+\authorcell{Anika Nawar}{ID: 2023-3-60-115}\\[1em]
+\authorcell{Dr. Md. Tauhid Bin Iqbal}{Assistant Professor (Supervisor)}\\[1em]
+\textit{Dept. of Computer Science and Engineering, East West University, Dhaka, Bangladesh}
 }
 
 \maketitle
 
 \begin{abstract}
-Recognising hand gestures from surface electromyography (sEMG) and accelerometry (ACC) is central to intuitive human-computer interfaces and neuroprosthetics, but supervised deep learning depends on labelled data that are costly to collect. We compare four self-supervised learning (SSL) methods---SimCLR, SimCLRv2, BYOL and Temporal Neighborhood Coding (TNC)---with a shared Multi-Kernel Attention 1D convolutional neural network (MKA-CNN) encoder on 17 gestures from all 22 subjects of NinaPro DB7. Evaluation uses whole movement repetitions that are never seen in training. After fine-tuning with all training labels, the four methods reach similar accuracies of 82.51--83.10\%, compared with 80.91\% for the MKA-CNN trained from scratch. A deeper residual CNN with 11.5 times more parameters reaches 83.88\%, and a feed-forward network on hand-crafted features reaches 82.22\%. With frozen encoders and 10\% of the labels, linear probing reaches 43.31--59.61\%, so a substantial gap to fully labelled training remains. These results indicate that SSL provides useful initial representations for multimodal gesture decoding, but does not yet remove the need for labelled data.
+Recognising hand gestures from surface electromyography (sEMG) and accelerometry (ACC) is central to intuitive human-computer interfaces and neuroprosthetics, but supervised deep learning depends on labelled data that are costly to collect. We compare four self-supervised learning (SSL) methods---SimCLR, SimCLRv2, BYOL and Temporal Neighborhood Coding (TNC)---with a shared Multi-Kernel Attention 1D convolutional neural network (MKA-CNN) encoder on 17 gestures from all 22 subjects of NinaPro DB7. Evaluation uses whole movement repetitions that are never seen in training. After fine-tuning with all training labels, the four methods reach similar accuracies of 82.51--83.10\%, compared with 80.91\% for the MKA-CNN trained from scratch. A deeper residual CNN with 11.5 times more parameters reaches 83.88\%, and a feed-forward network on hand-crafted features reaches 82.22\%. With frozen encoders and 10\% of the labels, linear probing reaches 43.31--59.61\%, so a substantial gap to fully labelled training remains. These results indicate that SSL provides useful initial representations for multimodal gesture decoding, but does not yet remove the need for labelled data. Under the conditions of a reference study (18 classes, 640~ms windows, three repetition folds), the MKA-CNN reached 91.78\% with sEMG and ACC and 69.97\% with sEMG only, compared with the 92.47\% reported for sEMG only; we therefore did not surpass the reference. A re-implementation of the reference model from its description reached 67.19\% and did not reproduce the reported accuracy.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -73,23 +57,23 @@ We compare SimCLR, SimCLRv2~\cite{chen2020simclrv2}, BYOL and TNC on the NinaPro
 Recent work on sEMG-based gesture recognition has largely focused on deep learning models utilizing the high-density NinaPro DB7 dataset. The evolution of these methodologies can be categorized into standard supervised baselines, deep multimodal fusion, and emerging self-supervised foundation models.
 
 \subsection{Supervised Baselines and Label Refinement}
-Early deep learning approaches established robust supervised baselines using purely myoelectric signals. P.~Sri-iesaranusorn et al.~\cite{sri2021dnn} utilized a deep neural network to classify 41 hand and wrist movements, achieving 91.69\% accuracy. Similarly, A.~Fatayer et al.~\cite{fatayer2022noisy} built a standard CNN for DB7, reporting 91.7\% accuracy. Addressing the inherent stochasticity of clinical data, Y.~Chen et al.~\cite{grill2020byol} studied the effect of noisy labels, proposing a Multi-Kernel Attention CNN (MKA-CNN) that iteratively refines suspected mislabeled trials to yield 95.85\% accuracy. While highly accurate, such methods require complex training procedures.
+Sri-iesaranusorn et al.~\cite{sri2021dnn} used a deep neural network on hand-crafted features to classify 41 hand and wrist movements, reaching 91.69\% accuracy on NinaPro DB7. Addressing inaccurate labels, Fatayer et al.~\cite{fatayer2022noisy} fed images built from a wavelet decomposition of sEMG to a CNN and proposed ALR-CNN, which refines falsely labelled samples during training, reporting 95.85\% accuracy on DB7. Such results come from different gesture sets and evaluation protocols and are not directly comparable with each other or with ours.
 
 \subsection{Classical Feature Engineering Approaches}
 The earliest and most foundational line of work in sEMG-based gesture recognition relied on the manual extraction of hand-crafted time-domain and frequency-domain features from raw signal windows, followed by classical classifiers. Common features included Root Mean Square (RMS) energy, Mean Absolute Value (MAV), Waveform Length (WL), Zero Crossing Rate (ZCR), and slope sign changes. Sri-iesaranusorn et al.~\cite{sri2021dnn} demonstrated the viability of a Deep Neural Network (DNN) trained on such features for classifying 41 distinct hand and wrist movements, achieving competitive results on the NinaPro dataset family. While effective, this paradigm is inherently limited: manual feature design discards rich nonlinear spatio-temporal dynamics embedded in raw waveforms and requires domain expertise to re-engineer for each new electrode configuration or movement vocabulary.
 
-\subsection{Deep Multimodal Fusion}
-Recognizing the limitations of shallow feature engineering, subsequent research embraced end-to-end deep learning with multimodal sensor fusion. Chen et al.~\cite{chen2024mffnet} proposed the Multi-Feature Fusion Network (MFF-Net), a multi-branch CNN architecture incorporating channel attention mechanisms that fuses complementary representations from sEMG and ACC signals, achieving 92.47\% accuracy on intact subjects in NinaPro DB7. The work demonstrated that kinematic acceleration data, capturing the spatial trajectory of limb movement, provides physiologically complementary information to purely myoelectric signals.
+\subsection{Feature and Multimodal Fusion}
+Chen et al.~\cite{chen2024mffnet}, the reference study for this work, proposed the Multi-Feature Fusion Network (MFF-Net). It processes time-, frequency- and spatial-domain features of sEMG with attention-augmented LSTM, attention and Conv-LSTM branches, and reports 92.47\% accuracy on 18 classes for the intact subjects of NinaPro DB7, splitting the data by movement repetition. It also transfers the model to amputee subjects.
 
-Duan et al.~\cite{duan2023hyfusion} advanced this paradigm with their HyFusion framework, which employs parallel intramodal and intermodal processing branches, each augmented with multiscale spatial attention. By jointly modeling modality-specific features and cross-modal interactions, HyFusion established a benchmark of 96.44\% accuracy on NinaPro DB7. These supervised multimodal architectures set a high performance ceiling but remain entirely dependent on complete label availability---a critical practical limitation in clinical data collection contexts. Exploring non-backpropagation methods, Y.~Fang et al.~\cite{fang2023mmdf} applied a Multi-Modality Deep Forest (MMDF) to fuse sEMG and ACC, achieving $\sim 91.4\%$ accuracy on intact subjects.
+Duan et al.~\cite{duan2023hyfusion} proposed HyFusion, which processes sEMG and ACC in parallel intramodal and intermodal branches with multiscale attention, and reported 96.44\% accuracy on NinaPro DB7. Fang et al.~\cite{fang2023mmdf} fused sEMG and ACC with a multi-modality deep forest (MMDF) on DB7 and found acceleration to be a useful complement to sEMG.
 
 \subsection{Transformers and Self-Supervised Learning (SSL)}
-More recently, transformer-based and pre-training approaches have emerged, suggesting SSL can dramatically improve generalization across signal variabilities. M.~Fasulo et al.~\cite{fasulo2025tinymyo} introduced TinyMyo, a compact 3.6M-parameter transformer-encoder foundation model pre-trained via self-supervision, achieving 89.4\% on DB5. Concurrently, Y.~Chen et al.~\cite{chen2025physiowave} proposed PhysioWave, a self-supervised wavelet-transformer that adaptively learns wavelet bases and selective masking to set state-of-the-art accuracy on DB5. For continuous estimation, C.~Lin et al.~\cite{lin2025pet} proposed a Parallel-Efficient Transformer (PET) for hand-kinematics regression, achieving 88.72\% performance with extremely fast inference optimized for low-latency edge use.
+More recently, transformer-based and pre-training approaches have emerged, suggesting SSL can dramatically improve generalization across signal variabilities. M.~Fasulo et al.~\cite{fasulo2025tinymyo} introduced TinyMyo, a compact 3.6M-parameter transformer-encoder foundation model pre-trained via self-supervision, reporting 87.98\% on DB5. Concurrently, Chen et al.~\cite{chen2025physiowave} proposed PhysioWave, a wavelet-transformer pre-trained with learnable wavelet decomposition and frequency-guided masking. For continuous estimation, Lin et al.~\cite{lin2025pet} proposed a parallel and efficient transformer (PET) that estimates hand kinematics from sEMG, reporting a correlation coefficient of 0.85 on NinaPro.
 
-\subsection{Robustness, Label Noise, and Annotation Scarcity}
-A pivotal line of research has investigated the fragility of supervised deep learning models under real-world label imperfections. Fatayer et al.~\cite{fatayer2022noisy} conducted a systematic study demonstrating that deep learning classifiers for sEMG-based gesture recognition exhibit severe performance degradation when trained on noisy or inaccurate labels---a pervasive condition in real-world clinical data pipelines where expert annotators may disagree on movement boundaries or where automated labeling systems introduce systematic biases. This finding directly motivates the pursuit of self-supervised approaches that bypass the labeling process entirely.
+\subsection{Label Quality and Annotation Scarcity}
+Labelling sEMG is not only costly but also imperfect, because movement boundaries in the recordings may not match the instructed gesture. Fatayer et al.~\cite{fatayer2022noisy} treated such label noise explicitly and improved recognition by refining the labels during training. This motivates methods that learn from unlabelled signals.
 
-More recently, Fratti et al.~\cite{fratti2024mscnn} proposed a Multi-Scale CNN (MSCNN) pre-trained with self-supervision via triplet margin loss combined with adversarial domain alignment, achieving 97\% F1-score across 14 movement classes on NinaPro benchmarks. Their work highlighted the dual benefit of self-supervised pre-training for both inter-subject generalization and rapid user-specific fine-tuning with minimal labeled data, demonstrating the practical clinical value of label-efficient learning pipelines.
+Fratti et al.~\cite{fratti2024mscnn} proposed a multi-scale CNN for transfer learning, comparing pre-training strategies that include adversarial domain adaptation and self-supervision with a triplet margin loss, and reached a 97\% F1-score over 14 movement classes after user-specific fine-tuning.
 
 \subsection{Foundations of Self-Supervised Learning}
 The theoretical foundations of our SSL frameworks originate in the visual representation learning literature. Chen et al.~\cite{chen2020simclr} introduced SimCLR, demonstrating that maximizing representational agreement between two augmented views of the same sample via a contrastive NT-Xent loss, combined with a non-linear projection head, could yield representations competitive with supervised models. A critical insight was that strong data augmentation---including random cropping, color jitter, and Gaussian blur for images---is essential for learning meaningful invariances.
@@ -99,7 +83,7 @@ Grill et al.~\cite{grill2020byol} subsequently introduced BYOL, which fundamenta
 Tonekaboni et al.~\cite{tonekaboni2021tnc} extended self-supervised learning explicitly to physiological time-series with TNC, leveraging the temporal smoothness inherent in continuous biosignals. TNC defines positive samples as signal windows drawn from a temporal neighborhood of the anchor window, under the assumption that physiological states evolve continuously and adjacent windows share the same underlying neuromuscular state. This principled, domain-aware approach makes TNC uniquely suited to sEMG, where a hand gesture corresponds to a sustained, temporally correlated muscle activation sequence.
 
 \subsection{Self-Supervised Learning for Biosignals}
-Recent work has begun to extend SSL to biomedical time-series beyond the imagery domain. Kang et al.~\cite{kang2025calibration} proposed a unified framework coupling self-supervised temporal-spectral pre-training with adversarial domain alignment for cross-subject sEMG recognition, achieving 89.4\% accuracy under leave-one-subject-out evaluation on NinaPro DB2---demonstrating that SSL pre-training can learn subject-invariant physiological representations. Fang et al.~\cite{fang2023mmdf} demonstrated complementary modality fusion for sEMG and ACC signals using a multi-modality deep forest architecture, further validating the informational synergy between these two signal types. Our work builds on and synthesizes these advances, providing a controlled comparison of SSL methods on NinaPro DB7.
+Recent work has begun to extend SSL to biomedical time-series beyond the imagery domain. Yang et al.~\cite{kang2025calibration} proposed a unified framework coupling self-supervised temporal-spectral pre-training with adversarial domain alignment for cross-subject sEMG recognition, achieving 89.4\% accuracy under cross-subject evaluation on NinaPro DB2---demonstrating that SSL pre-training can learn subject-invariant physiological representations. Our work builds on and synthesizes these advances, providing a controlled comparison of SSL methods on NinaPro DB7.
 
 \section{Methodology}
 
@@ -250,6 +234,9 @@ Data were split by movement repetition (one subject performing one gesture once)
 
 \textbf{Supervised models} were trained with batch size 256 and early stopping, keeping the weights with the lowest validation loss. The MKA-CNN and DeepCNN used Adam ($10^{-3}$, weight decay $10^{-4}$) with cosine decay; the DNN used Adam ($5 \times 10^{-3}$, weight decay $10^{-5}$).
 
+\subsection{Protocol of the Reference Study}
+To compare with MFF-Net~\cite{chen2024mffnet} under closer conditions, the supervised MKA-CNN was also trained with the reference study's task: the 17 Exercise B movements plus rest (18 classes), the 20 intact subjects (S1--S20), 640~ms (1,280-sample) windows with a 160~ms step, and three folds in which repetitions $\{1,3\}$, $\{2,5\}$ and $\{4,6\}$ are used for testing and the other four for training. Windows never cross a movement or rest boundary. Rest windows were reduced to the average size of one movement class so that rest does not dominate. Each fold trained the model for a fixed 60 epochs (same optimiser settings as above) and evaluated it once at the end; no model selection used the test repetitions. The model was trained with all 48 channels and with the 12 sEMG channels only.
+
 \subsection{Hardware and Implementation}
 Experiments were implemented in PyTorch 2.11 and run on one NVIDIA T4 GPU (Kaggle) with mixed-precision training. The random seed was fixed at 42. Accuracy, weighted precision, recall and F1-score are reported, together with the mean and standard deviation of accuracy across subjects.
 
@@ -359,6 +346,48 @@ For the supervised MKA-CNN, the validation loss was lowest at epoch 9 (Fig.~\ref
 \label{fig:conf_mat}
 \end{figure*}
 
+\subsection{Results Under the Reference Study's Conditions}
+Table~\ref{tab:reference_results} shows the results. With sEMG alone, the setting of MFF-Net, the MKA-CNN reached 69.97\%, far below the reported 92.47\%. With sEMG and ACC it reached 91.78\% on average, with a large spread between folds (87.23\% to 95.67\%), which is 0.69 points below the reference value.
+
+\begin{table}[htbp]
+\caption{Accuracy (\%) With the Reference Study's Conditions}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Input} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} & \textbf{Mean} & \textbf{Without rest} \\
+\midrule
+sEMG + ACC & 87.23 & 95.67 & 92.44 & \textbf{91.78} & 91.87 \\
+sEMG only & 68.83 & 72.21 & 68.86 & \textbf{69.97} & 68.81 \\
+MFF-Net~\cite{chen2024mffnet}, sEMG only & --- & --- & --- & 92.47 & --- \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:reference_results}
+\end{center}
+\end{table}
+
+\subsection{Re-implementation of MFF-Net}
+Because the code of MFF-Net~\cite{chen2024mffnet} is not available, we re-implemented it from the published description (time branch with a two-layer bidirectional LSTM and attention, frequency branch with two attention steps, spatial branch with a ConvLSTM on phase-locking values, and a three-layer MLP classifier) and trained it with the reference study's task and folds. Details that the paper does not give, such as the hidden sizes of the classifier, the five phase-locking bands and the handling of rest windows, are our own choices, so this is an approximation and not the original model. We ran it in two ways: with the stopping rule described in the paper (stop when the mean of accuracy, precision and recall on the evaluation data has not improved for 20 epochs, and report the best epoch), and with a fixed 100 epochs evaluated once. Table~\ref{tab:mff} shows the results. Our re-implementation reached 67.19\% with the paper's stopping rule and 66.88\% with fixed training, far below the reported 92.47\%. Stopping on the evaluation data changed accuracy by only 0.31 points, so in our setting it does not explain a gap of this size. We could not reproduce the reported accuracy; this may be due to details that we implemented differently from the authors, and it does not show that the reported result is incorrect. Our MKA-CNN with sEMG only (Table~\ref{tab:reference_results}) reached a similar accuracy, 69.97\%.
+
+\begin{table}[htbp]
+\caption{Re-implemented MFF-Net, Reference Study's Conditions (Accuracy, \%)}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Training} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} & \textbf{Mean} & \textbf{Precision} \\
+\midrule
+Stop on evaluation data & 65.64 & 68.95 & 66.98 & \textbf{67.19} & 67.18 \\
+Fixed 100 epochs & 65.26 & 68.89 & 66.49 & \textbf{66.88} & 66.95 \\
+Reported by the authors & --- & --- & --- & 92.47 & 93.22 \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:mff}
+\end{center}
+\end{table}
+
 \section{Discussion}
 
 \subsection{Effect of Self-Supervised Pre-training}
@@ -373,11 +402,38 @@ The MKA-CNN did not achieve the highest accuracy. DeepCNN was about 3 points mor
 \subsection{Evaluation Protocol}
 Our accuracies are lower than many values reported for DB7. Direct comparison is not appropriate, since studies differ in gesture set, window length, subjects and data splitting. In particular, randomly splitting overlapping windows places almost identical signal in the training and test sets and can inflate accuracy considerably. Holding out whole repetitions avoids this.
 
+\subsection{Comparison With the Reference Study}
+Our aim was to improve on MFF-Net~\cite{chen2024mffnet}, which reports 92.47\% accuracy. We did not achieve this. Under the reference study's task (Table~\ref{tab:reference_results}), the MKA-CNN reached 69.97\% with sEMG alone, the signal MFF-Net uses. Adding ACC raised it to 91.78\%, 0.69 points below the reference and well within the variation between our own folds, so we cannot claim to have surpassed it; moreover MFF-Net does not use ACC. The difference between the two inputs (about 22 points) shows that accelerometry carries much of the information in this setup.
+
+Differences remain, so the comparison is still not exact (Table~\ref{tab:reference}). MFF-Net uses hand-crafted time, frequency and phase-locking features, whereas our model reads the raw signal, and we use our own filtering and reduce rest windows to one class size. The reference study describes stopping training on metrics computed on its evaluation data and reports no separate validation set. We trained for a fixed number of epochs and evaluated once. In our re-implementation of MFF-Net (Table~\ref{tab:mff}) the two procedures differed by only 0.31 points, so this difference does not explain our lower accuracy. The re-implementation itself reached only 67.19\%, close to our MKA-CNN with sEMG only, and we could not reproduce 92.47\%. Our implementation may differ from the original in unreported details, so we draw no conclusion about the reported value.
+
+\begin{table}[htbp]
+\caption{Differences Between the Reference Study and This Work (DB7)}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+\textbf{Setting} & \textbf{MFF-Net~\cite{chen2024mffnet}} & \textbf{This work} \\
+\midrule
+Classes & 18 (Exercise B and rest) & 17 (labels 13--29) \\
+Subjects & 20 intact & 22 (incl. 2 amputees) \\
+Signals & sEMG & sEMG and ACC \\
+Sample length & 640 ms & 200 ms (main); 640 ms (Table~\ref{tab:reference_results}) \\
+Model input & Hand-crafted features & Raw signal \\
+Test data & 3-fold, by repetition & Single split (main); 3-fold (Table~\ref{tab:reference_results}) \\
+Best accuracy (main protocol) & 92.47\% & 83.88\% \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:reference}
+\end{center}
+\end{table}
+
 \subsection{Limitations and Future Work}
 All results come from one dataset, one random seed and one train-test split. The evaluation is subject-dependent; leave-one-subject-out testing is needed to assess generalisation to new users. A control that trains from scratch with the same head and schedule as fine-tuning, and fine-tuning with limited labels, are needed to establish whether SSL reduces the amount of annotation required. Longer pre-training, other encoders and amputee-specific analysis also remain for future work.
 
 \section{Conclusion}
-We compared SimCLR, SimCLRv2, BYOL and TNC with a shared Multi-Kernel Attention 1D CNN for multimodal sEMG-ACC gesture recognition on all 22 subjects of NinaPro DB7, testing on held-out movement repetitions. Fine-tuned SSL models reached 82.51--83.10\% accuracy, slightly above the same architecture trained from scratch (80.91\%) and slightly below a much larger residual CNN (83.88\%). Frozen representations with few labels remained well below fully labelled training. SSL is therefore a promising but not yet sufficient route to label-efficient gesture decoding. Future work will focus on subject-independent evaluation, controlled label-efficiency experiments and amputee users.
+We compared SimCLR, SimCLRv2, BYOL and TNC with a shared Multi-Kernel Attention 1D CNN for multimodal sEMG-ACC gesture recognition on all 22 subjects of NinaPro DB7, testing on held-out movement repetitions. Fine-tuned SSL models reached 82.51--83.10\% accuracy, slightly above the same architecture trained from scratch (80.91\%) and slightly below a much larger residual CNN (83.88\%). Frozen representations with few labels remained well below fully labelled training. SSL is therefore a promising but not yet sufficient route to label-efficient gesture decoding. Under the conditions of a reference study, the MKA-CNN reached 91.78\% with sEMG and ACC but only 69.97\% with sEMG alone, so we did not surpass the 92.47\% reported for MFF-Net, and accelerometry was the main source of accuracy. A re-implementation of MFF-Net from its description reached 67.19\% on our data and could not reproduce the reported value. Future work will focus on subject-independent evaluation, controlled label-efficiency experiments and amputee users.
 
 \section*{Acknowledgment}
 The authors sincerely thank the Department of Computer Science and Engineering at East West University for its academic support. The experiments were run on Kaggle computing resources. The NinaPro consortium is gratefully acknowledged for publicly releasing the DB7 dataset. The authors declare no conflicts of interest.
@@ -385,16 +441,16 @@ The authors sincerely thank the Department of Computer Science and Engineering a
 \begin{thebibliography}{17}
 
 \bibitem{chen2024mffnet}
-Z.~Chen, H.~Li, Y.~Wang, and L.~Zhang, ``Multi-Feature Fusion Network for sEMG Gesture Recognition,'' \textit{IEEE J. Biomed. Health Inform.}, vol.~29, no.~4, pp.~2570--2580, Apr. 2024.
+Z.~Chen, X.~Qiao, S.~Liang, T.~Yan, and Z.~Chen, ``sEMG-Based Gesture Recognition via Multi-Feature Fusion Network,'' \textit{IEEE J. Biomed. Health Inform.}, vol.~29, no.~4, pp.~2570--2580, Apr. 2025.
 
 \bibitem{duan2023hyfusion}
-S.~Duan, J.~Liu, H.~Chen, and X.~Wang, ``HyFusion: A Hybrid Multimodal Fusion Framework for sEMG-ACC-Based Hand Gesture Recognition,'' \textit{IEEE Sensors J.}, vol.~23, no.~3, pp.~2773--2782, Feb. 2023.
+S.~Duan, L.~Wu, B.~Xue, A.~Liu, R.~Qian, and X.~Chen, ``A Hybrid Multimodal Fusion Framework for sEMG-ACC-Based Hand Gesture Recognition,'' \textit{IEEE Sensors J.}, vol.~23, no.~3, pp.~2773--2782, Feb. 2023.
 
 \bibitem{fatayer2022noisy}
 A.~Fatayer, W.~Gao, and Y.~Fu, ``sEMG-Based Gesture Recognition Using Deep Learning From Noisy Labels,'' \textit{IEEE J. Biomed. Health Inform.}, vol.~26, no.~9, pp.~4462--4473, Sep. 2022.
 
 \bibitem{sri2021dnn}
-P.~Sri-iesaranusorn, S.~Chaiyaroj, K.~Buakamsri, P.~Eiamkanitchat, and P.~Thanawattano, ``Classification of 41 Hand and Wrist Movements via Surface Electromyogram Using Deep Neural Network,'' \textit{Front. Bioeng. Biotechnol.}, vol.~9, Art.~548357, 2021.
+P.~Sri-iesaranusorn, A.~Chaiyaroj, C.~Buekban, S.~Dumnin, R.~Pongthornseri, C.~Thanawattano, and D.~Surangsrirat, ``Classification of 41 Hand and Wrist Movements via Surface Electromyogram Using Deep Neural Network,'' \textit{Front. Bioeng. Biotechnol.}, vol.~9, Art.~548357, 2021.
 
 \bibitem{fang2023mmdf}
 Y.~Fang, H.~Lu, and H.~Liu, ``Multi-Modality Deep Forest for Hand Motion Recognition via Fusing sEMG and Acceleration Signals,'' \textit{Int. J. Mach. Learn. Cybern.}, vol.~14, no.~4, pp.~1119--1131, Apr. 2023.
@@ -412,22 +468,16 @@ S.~Tonekaboni, D.~Eytan, and A.~Goldenberg, ``Unsupervised Representation Learni
 R.~Fratti, N.~Marini, M.~Atzori, H.~M{\"u}ller, C.~Tiengo, and F.~Bassetto, ``A Multi-Scale CNN for Transfer Learning in sEMG-Based Hand Gesture Recognition for Prosthetic Devices,'' \textit{Sensors}, vol.~24, no.~22, p.~7147, Nov. 2024.
 
 \bibitem{kang2025calibration}
-S.~Kang et al., ``Calibration-Free sEMG Intention Recognition via Self-Supervised Pretraining and Adversarial Domain Alignment for Upper-Limb Rehabilitation,'' \textit{Sci. Rep.}, vol.~15, Art.~3219, Jan. 2025.
-
-\bibitem{miah2024multistream}
-A.~S.~M.~Miah, J.~Shin, M.~A.~Hasan, Y.~Okuyama, and A.~Nobuyoshi, ``Hand Gesture Recognition Using sEMG Signals With a Multi-Stream Time-Varying Feature Enhancement Approach,'' \textit{Sci. Rep.}, vol.~14, Art.~22061, Sep. 2024.
-
-\bibitem{lin2024robust}
-C.~Lin, Y.~Wang, and M.~Dai, ``Robust Gesture Recognition Based on Attention-Deep Fast Convolutional Neural Network and Surface Electromyographic Signals,'' \textit{Front. Neurosci.}, vol.~18, Art.~1306047, Jul. 2024.
+Y.~Yang, H.~H.~Teo, Y.~J.~King, Y.~Zhang, G.~Wang, and X.~Qu, ``Calibration-Free sEMG Intention Recognition via Self-Supervised Pretraining and Adversarial Domain Alignment for Upper-Limb Rehabilitation,'' \textit{Sci. Rep.}, vol.~15, Art.~44850, 2025.
 
 \bibitem{fasulo2025tinymyo}
 M.~Fasulo, G.~Spacone, T.~M.~Ingolfsson, Y.~Li, L.~Benini, and A.~Cossettini, ``TinyMyo: A Tiny Foundation Model for Flexible EMG Signal Processing at the Edge,'' \textit{arXiv preprint arXiv:2512.15729}, 2025.
 
 \bibitem{chen2025physiowave}
-Y.~Chen, M.~Orlandi, P.~M.~Rapa, S.~Benatti, L.~Benini, and Y.~Li, ``PhysioWave: A Multi-Scale Wavelet-Transformer for Physiological Signal Representation,'' \textit{arXiv preprint arXiv:2506.10351}, 2025.
+Y.~Chen, M.~Orlandi, P.~M.~Rapa, S.~Benatti, L.~Benini, and Y.~Li, ``PhysioWave: A Multi-Scale Wavelet-Transformer for Physiological Signal Representation,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2025.
 
 \bibitem{lin2025pet}
-C.~Lin, X.~Chen, W.~Guo, N.~Jiang, D.~Farina, and J.~Su, ``A Parallel-Efficient Transformer (PET) for Hand-Kinematics Regression,'' \textit{IEEE Trans. Neural Syst. Rehabil. Eng.}, vol.~33, pp.~452--463, 2025.
+C.~Lin, X.~Zhang, and C.~Zhao, ``A Parallel and Efficient Transformer Deep Learning Network for Continuous Estimation of Hand Kinematics From Electromyographic Signals,'' \textit{Sci. Rep.}, vol.~15, Art.~36150, 2025.
 
 \bibitem{chen2020simclrv2}
 T.~Chen, S.~Kornblith, K.~Swersky, M.~Norouzi, and G.~Hinton, ``Big Self-Supervised Models are Strong Semi-Supervised Learners,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol.~33, pp.~22243--22255, 2020.
