@@ -11,6 +11,12 @@ Where the two disagree, the notebook follows the **code**, because that is what 
 
 > **Before quoting any number, read [Paper vs. code](#paper-vs-code-please-fix-before-submitting).** Several statements in the manuscript do not match what was run.
 
+## All 22 subjects on Kaggle (`RUN_MODE = "full"`)
+
+Import the notebook, choose *GPU T4 x2*, turn *Internet* on. Run once with `PART = "test"`, then save one
+committed version with `PART = "A"` and one with `PART = "B"`. Combine the two `results.json` files afterwards.
+Same preprocessing as the 7-subject run, 100 pre-training epochs, `heldout_rep` split.
+
 ## 7-subject run (`RUN_MODE = "seven"`)
 
 Upload only the notebook to Colab; it builds the cache itself from the raw DB7 files in Drive.
