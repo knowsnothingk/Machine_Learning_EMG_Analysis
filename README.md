@@ -1,70 +1,174 @@
-# Machine_Learning_EMG_Analysis
+<div align="center">
 
-## EMG_SSL_Pipeline.ipynb — Raw EMG → Self-Supervised Learning (VICReg) → Real-Time Gesture Control
+<img src="assets/banner.svg" alt="Machine Learning EMG Analysis banner" width="100%">
 
-A single, self-contained notebook that runs end-to-end in **Google Colab** (CPU or GPU).
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-deep%20learning-EE4C2C?logo=pytorch&logoColor=white)
+![Colab](https://img.shields.io/badge/Google-Colab-F9AB00?logo=googlecolab&logoColor=white)
+![Dataset](https://img.shields.io/badge/Dataset-NinaPro%20DB7-6A5ACD)
+![Status](https://img.shields.io/badge/Status-research%20in%20progress-yellow)
 
-### Open in Colab
+[💡 Idea](#idea) · [🗂️ Folders](#folders) · [📊 Results](#results) · [🚀 Start](#start) · [👥 Team](#team)
 
-1. Push this repo to GitHub, then open
-   `https://colab.research.google.com/github/<your-user>/<your-repo>/blob/main/EMG_SSL_Pipeline.ipynb`
-   — or upload `EMG_SSL_Pipeline.ipynb` via *File → Upload notebook* at <https://colab.research.google.com>.
-2. (Recommended) *Runtime → Change runtime type → T4 GPU*.
-3. *Runtime → Run all*. At Step 1 allow the Google Drive prompt; the needed DB7 files are then fetched from the NinaPro server.
+</div>
 
-Colab already ships with every dependency (`numpy, scipy, scikit-learn, pandas, matplotlib, torch`). Locally: `pip install numpy scipy scikit-learn pandas matplotlib torch jupyter`.
+---
 
-### Providing your dataset (NinaPro DB7)
+<a id="idea"></a>
+## 💡 What is this project? (in plain words)
 
-Set `DATA_SOURCE` in the configuration cell:
+When you move your hand, the muscles in your forearm produce tiny electrical signals. Sensors on the skin can record them. This is called **surface electromyography (sEMG)**.
 
-| `DATA_SOURCE` | Behaviour |
+This project teaches a computer to **look at those signals and tell which hand gesture you made**. That is useful for:
+
+| 🦾 Prosthetic hands | 🏥 Rehabilitation | 🎮 Touch-free control |
+|:---:|:---:|:---:|
+| Let an artificial hand follow the user's intent | Track recovery of movement | Control devices with gestures |
+
+**The research question:** labelling signals by hand is slow and tiring. Can a model first learn from **unlabelled** signals (*self-supervised learning*), and then need less labelled data?
+
+### 🔄 How it works
+
+```mermaid
+flowchart LR
+    A["💪 Forearm muscles"] --> B["📡 12 wireless sensors<br/>sEMG + motion"]
+    B --> C["🧹 Clean and cut<br/>into 200 ms windows"]
+    C --> D["🧠 Pre-train without labels<br/>SimCLR · BYOL · TNC"]
+    D --> E["🎯 Fine-tune with labels"]
+    E --> F["✋ Predicted gesture"]
+```
+
+### 📖 Words you will see
+
+| Term | Meaning |
 |---|---|
-| `"ninapro"` (default) | Fetches only the needed `S<n>_E<e>_A1.mat` files from the remote subject zips (`remotezip`, installed on demand), keeps `emg`, `acc`, `restimulus`, `rerepetition`, and caches them in `DRIVE_DIR` (`CACHE_TO_DRIVE=True`) or `DATA_DIR` (`False`, required outside Colab) |
-| `"upload"` | Colab file picker; accepts `.mat` files and/or a `.zip` (extracted to `DATA_DIR`). Browser uploads of large files are slow — prefer Drive for many subjects |
-| `"drive"` | Mounts Google Drive and reads `DRIVE_DIR` (default `/content/drive/MyDrive/NinaPro_DB7`) |
-| `"path"` | Reads `DATA_DIR` directly (local Jupyter, Kaggle `/kaggle/input/...`) |
+| **sEMG** | Electrical muscle signal measured on the skin |
+| **ACC** | Accelerometer, which measures how the arm moves |
+| **NinaPro DB7** | Public dataset: 22 people (20 intact, 2 amputees) |
+| **MKA-CNN** | Our compact neural network (*Multi-Kernel Attention 1D CNN*) |
+| **SSL** | Self-supervised learning: learning without labels first |
+| **Window** | A short slice of signal (usually 200 ms) that gets one prediction |
+| **Held-out repetition** | The model is tested on movement attempts it never saw |
 
-Files must be named `S<subject>_E<exercise>_A<n>.mat` and contain `emg` (N×12), `acc` (N×36), `restimulus`, `rerepetition` (MATLAB v5 format, as read by `scipy.io.loadmat`).
-Electrodes 1–8 (the forearm ring) form the EMG input; the accelerometer of unit `IMU_SENSOR` forms the 3-channel IMU input. Each file is cut into one trial per movement repetition with `PAD_S` seconds of rest on each side.
+---
 
-### What the notebook implements
+<a id="folders"></a>
+## 🗂️ Repository map
 
-| Step | Content |
-|---|---|
-| 1 | DB7 loading (upload / Drive / path), relational metadata (`subject_id, session_id, trial_id, gesture_label, fs, channel_order, imu_channels`); EMG and IMU stored separately |
-| 2 | Resample (`resample_poly`) → DC removal → zero-phase Butterworth bandpass (20–450 Hz @1 kHz, 20–200 Hz @500 Hz, 15 Hz HPF @200 Hz) → 50/100/150 Hz notch (Q=30) → IMU 15 Hz low-pass → channel z-score from the training split only |
-| 3 | 200 ms windows / 50 ms stride; SSL pool (≤ 20 % rest by RMS) and labelled pool (academic: trim 250 ms; real-time: trim 75 ms at onset) |
-| 4 | Leak-free LOSO or cross-session splits made *before* SSL; optional, separately flagged transductive mode |
-| 5 | Dual-view augmentation: continuous ring shift ±0.35, gain 0.7–1.3, noise σ 0.01–0.05, channel dropout p=0.2, ±20 ms shift, ±10 % time warp |
-| 6 | Dilated 1D-ResNet (8→64→128→256) + StatsPooling (mean‖std) → 512-d `h`; projector 512→512→512 |
-| 7 | VICReg (λ=μ=25, ν=1), AdamW 1e-3 / wd 1e-4, cosine schedule, batch 256, online 5-NN every N epochs |
-| 8 | Linear probe, IMU late fusion (6 features, L2-norm, → 518-d), few-shot fine-tuning (lr 1e-4 enc / 1e-3 head, label smoothing 0.1) on 1/2/5 reps |
-| 9 | Baselines at matched labelled budget: TD features (MAV, RMS, WL, ZC, SSC) + LDA / RBF-SVM, supervised ResNet from scratch; accuracy, macro-F1, confusion matrices, Wilcoxon signed-rank |
-| 10 | Streaming loop: causal filters, circular buffer (200 ms window, 25 ms stride), EMA smoothing (0.6/0.4), confidence gate 0.75 → `rest`, latency report vs. 250 ms |
+```mermaid
+flowchart TD
+    ROOT["📦 Machine_Learning_EMG_Analysis"]
+    ROOT --> A["🔬 DB7_Analysis<br/>explore the data, fix the rules"]
+    ROOT --> B["🧪 MKA_CNN_V0.1<br/>original experiments"]
+    ROOT --> C["🔁 MKA_CNN_SSL<br/>clean rerun of the paper"]
+    ROOT --> D["⚡ SSL_Pipeline<br/>signal to real-time control"]
+    ROOT --> E["📐 MFFNet_Replication<br/>reproduce a published model"]
+    ROOT --> F["📄 LaTeX<br/>paper and slides"]
+```
 
-### Configuration (cell "0. Configuration")
-
-| Flag | Default | Meaning |
+| Folder | What you find there | Best for |
 |---|---|---|
-| `FAST_DEMO` | `True` | 12 SSL epochs, 8k-window SSL pool (minutes on GPU). `False` → 200 epochs, full pool |
-| `DATA_SOURCE` / `DATA_DIR` / `DRIVE_DIR` / `CACHE_TO_DRIVE` | `"ninapro"` | See above |
-| `EXERCISES` | `[1]` | DB7 exercises (E1: 17 movements, E2: 23 grasps; E2 labels are offset by 17) |
-| `MAX_SUBJECTS` / `SUBJECT_FILTER` | `8` / `None` | Which subjects are loaded. Each loaded subject is one LOSO fold |
-| `EMG_CHANNELS`, `IMU_SENSOR` | `0..7`, `0` | Ring electrodes and which IMU unit's accelerometer is used |
-| `TARGET_FS` | `1000` | Unified rate (`500` also supported; filters adapt) |
-| `SPLIT_MODE` | `"loso"` | `"loso"`; `"cross_session"` needs ≥ 2 sessions per subject (DB7 has one) |
-| `TRANSDUCTIVE` | `False` | Pre-train on the target's unlabelled data; report as a separate benchmark |
-| `TRIM_MODE` | `"realtime"` | `"academic"` (250 ms trim both ends) or `"realtime"` (75 ms at onset) |
-| `CALIB_POOL` / `TEST_REPS` / `BUDGETS` | `[0,2,3,5]` / `[1,4]` / `[1,2,4]` | 0-based repetitions: calibrate on reps 1,3,4,6, test on reps 2,5; budgets are the number of calibration reps used |
-| `TEST_SUBJECTS` | `None` | All loaded subjects. Use e.g. `[1, 2]` for a quick run (Wilcoxon then not meaningful) |
+| [🔬 `DB7_Analysis/`](DB7_Analysis/README.md) | Data exploration, 19 figures, fixed test protocol, report | Understanding the data |
+| [🧪 `MKA_CNN_V0.1/`](MKA_CNN_V0.1/README.md) | All original notebooks and result tables | Seeing what was tried |
+| [🔁 `MKA_CNN_SSL/`](MKA_CNN_SSL/README.md) | One Colab notebook that reruns the paper | Reproducing results |
+| [⚡ `SSL_Pipeline/`](SSL_Pipeline/README.md) | VICReg pipeline with a streaming demo | Real-time ideas |
+| [📐 `MFFNet_Replication/`](MFFNet_Replication/README.md) | Re-implementation of MFF-Net | Comparing with published work |
+| [📄 `LaTeX/`](LaTeX/README.md) | Manuscript and presentation | Reading the story |
+| [🖼️ `assets/`](assets/README.md) | Images used by these pages | — |
 
-### Notes and caveats
+---
 
-- **Not yet executed end-to-end by the author** (the build environment could not install PyTorch, and no DB7 files were available); the code cells were only syntax-checked. If a cell errors on first run in Colab, please report it. Start with `MAX_SUBJECTS = 3` and `TEST_SUBJECTS=[...]` of one or two subjects to check it works before a full run.
-- The continuous recordings are used as per-repetition trials with rest padding, so the SSL pool contains rest, transitions and movements but not the long inter-movement rest stretches.
-- The Wilcoxon test needs ≥ 6 subjects to reach p < 0.05 (the default loads 8).
-- Offline preprocessing is zero-phase; the real-time loop necessarily uses causal filters, so streaming accuracy can differ slightly from the offline numbers.
-- The 250 ms budget is checked two ways: measured compute per step, and onset-to-command delay (which includes 200 ms window fill plus EMA/gate lag).
-- VICReg's variance/covariance terms are averaged over dimensions (as in the original VICReg implementation).
-- Map movement classes to actuator commands in `GESTURE_TO_ARM` (last cell).
+<a id="results"></a>
+## 📊 Results
+
+> [!IMPORTANT]
+> **How the data is split changes the score a lot.** Windows overlap, so splitting them at random puts nearly the same signal in both training and testing. Scores near 99 % come from that kind of split and are **optimistic**. Testing on held-out repetitions is the fairer measure.
+
+<div align="center">
+<img src="DB7_Analysis/figures/fig18_leakage.png" alt="Accuracy with random windows compared with held-out repetitions" width="80%"><br>
+<sub>Same data, same models, different split rule (DB7 Subject 1 only).</sub>
+</div>
+
+### ✅ Held-out repetitions (17 gestures), as reported in our [presentation](LaTeX/PPTX/README.md)
+
+| Model | Accuracy |
+|---|---|
+| Fine-tuned SSL (range over the four methods) | **82.51 – 83.10 %** |
+| MKA-CNN, trained from scratch | 80.91 % |
+| DeepCNN | 83.88 % |
+| DNN (sEMG + ACC) | 82.22 % |
+| DNN (sEMG only) | 66.75 % |
+
+**What we learned**
+
+- 📈 Adding motion data (ACC) helps a lot: **+15.47 points** for the DNN.
+- 🪶 MKA-CNN has **11.5× fewer parameters** than DeepCNN (515 k vs 5.94 M).
+- ⚖️ Fine-tuned SSL scored 1.6 – 2.2 points above MKA-CNN from scratch, but one run cannot establish a ranking.
+- 🏷️ With only 10 % of labels, frozen encoders reached 43 – 60 %, so label savings are **not yet shown**.
+
+### ⚠️ Random-window split (optimistic, 90:10), from the saved notebooks
+
+| Supervised | Accuracy | | Fine-tuned SSL (MKA encoder) | Accuracy |
+|---|---|---|---|---|
+| MKA 1D-CNN | 98.72 % | | BYOL | 98.92 % |
+| DeepCNN | 98.03 % | | TNC | 98.68 % |
+| TinyMyo | 97.81 % | | SimCLRv2 | 98.36 % |
+| DNN | 92.83 % | | SimCLR | 98.12 % |
+
+> Do not compare these two groups of numbers with each other, or with published papers that use another protocol. All results here are subject-dependent: none tests a completely new person.
+
+---
+
+<a id="start"></a>
+## 🚀 Getting started
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/shimulshoishob/Machine_Learning_EMG_Analysis.git
+```
+
+**2. Get the data.** NinaPro DB7 is **not** included. Download it from <https://ninapro.hevs.ch> and follow its terms and citation requirements.
+
+**3. Choose your path**
+
+| I want to… | Go to |
+|---|---|
+| 👀 Just read about it | [Presentation](LaTeX/PPTX/README.md) or [paper](LaTeX/README.md) |
+| 🔬 Explore the signals | [DB7 analysis](DB7_Analysis/README.md) |
+| 🔁 Rerun the paper's experiments | [MKA_CNN_SSL](MKA_CNN_SSL/README.md) |
+| ⚡ Try the pipeline in Colab | [Open in Colab](https://colab.research.google.com/github/shimulshoishob/Machine_Learning_EMG_Analysis/blob/main/SSL_Pipeline/EMG_SSL_Pipeline.ipynb) (see [notes](SSL_Pipeline/README.md) first) |
+
+**Main tools:** Python · NumPy · SciPy · pandas · scikit-learn · PyTorch · Matplotlib · Jupyter / Google Colab
+
+---
+
+<a id="team"></a>
+## 👥 Team & Supervisor
+
+**Department of Computer Science and Engineering, East West University, Dhaka, Bangladesh**
+
+### 👨‍💻 Researchers
+
+| Name | Student ID | Email | Profile |
+|---|---|---|---|
+| **Shimul Kumar** | 2023-3-60-157 | [2023-3-60-157@std.ewubd.edu](mailto:2023-3-60-157@std.ewubd.edu)<br>[shimulkumarshoishob@gmail.com](mailto:shimulkumarshoishob@gmail.com) | [GitHub](https://github.com/shimulshoishob) |
+| **Farzana Yeasmin Keya** | 2023-3-60-245 | [2023-3-60-245@std.ewubd.edu](mailto:2023-3-60-245@std.ewubd.edu) | — |
+| **Shormin Fiza** | 2023-3-60-243 | [2023-3-60-243@std.ewubd.edu](mailto:2023-3-60-243@std.ewubd.edu)<br>[shorminfiza@gmail.com](mailto:shorminfiza@gmail.com) | — |
+| **Anika Nawar** | 2023-3-60-115 | [2023-3-60-115@std.ewubd.edu](mailto:2023-3-60-115@std.ewubd.edu) | — |
+
+### 🎓 Supervisor
+
+| Name | Position | Email | Profile |
+|---|---|---|---|
+| **Dr. Md. Tauhid Bin Iqbal** | Assistant Professor, Dept. of CSE, East West University | [tauhid.iqbal@ewubd.edu](mailto:tauhid.iqbal@ewubd.edu) | [Faculty page](https://fse.ewubd.edu/computer-science-engineering/faculty-view/tauhid.iqbal) · [Google Scholar](https://scholar.google.com/citations?user=eoNUvjEAAAAJ) |
+
+---
+
+<div align="center">
+
+⭐ If this work helps you, please star the repository.
+
+<sub>Academic research project. Not a medical device and not for clinical use.</sub>
+
+</div>

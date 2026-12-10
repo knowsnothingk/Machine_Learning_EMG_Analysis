@@ -1,4 +1,11 @@
+<!-- nav -->
+[🏠 Home](../../../README.md) › [MKA_CNN_V0.1](../../README.md) › [06_ensemble_40class](../README.md) › **component_analysis**
+
+---
+
 ## Ablation results (mean subject accuracy)
+
+> 🧩 Remove one part at a time and measure the effect.
 
 Intact cohort: 20 subjects, subject-specific models, 40 active classes, no rest class, test repetitions held out. All values are percentages. The best value in each column is in **bold**.
 
@@ -45,3 +52,13 @@ The numbers in brackets are the **95% bootstrap confidence interval** for the me
 | 4 | No ResNet | 98.02 | 98.05 | 98.00 | 97.94 |
 | 5 | No SVM | 97.98 | 97.99 | 97.93 | 97.97 |
 | 6 | Hudgins feature set | **98.19** | **98.16** | **98.12** | **98.15** |
+
+---
+
+<div align="center">
+
+👨‍💻 **Team:** Shimul Kumar · Farzana Yeasmin Keya · Shormin Fiza · Anika Nawar<br>
+🎓 **Supervisor:** Dr. Md. Tauhid Bin Iqbal, Assistant Professor, CSE, East West University<br>
+📬 [Profiles and email addresses](../../../README.md#team) · [⬆️ Back to home](../../../README.md)
+
+</div>

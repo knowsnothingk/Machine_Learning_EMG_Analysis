@@ -1,4 +1,18 @@
+<!-- nav -->
+[🏠 Home](../README.md) › **MKA_CNN_SSL**
+
+---
+
 # Self-Supervised MKA-CNN: experimental setup
+
+> 🔁 Rerun the paper's experiments from one notebook.
+
+```mermaid
+flowchart LR
+    A["💽 Raw DB7 / DB3"] --> B["prepare_data.py"] --> C["☁️ Google Drive cache"] --> D["📓 Experiments notebook"] --> E["📊 Tables and figures"]
+```
+
+🖼️ Saved plots: [`saved_figures/`](saved_figures/README.md)
 
 Colab setup for *"Self-Supervised MKA-CNN: A Label-Efficient Multi-Kernel Attention Framework for Multimodal Gesture Decoding"* (`../LaTeX/`), rebuilt from the paper **and** the code in `../MKA_CNN_V0.1/`.
 
@@ -238,3 +252,13 @@ To keep the data on your own machine, connect Colab to a [local runtime](https:/
 ## Data licence
 
 NinaPro data are not included. Get them from <https://ninapro.hevs.ch> and follow its terms and citation requirements.
+
+---
+
+<div align="center">
+
+👨‍💻 **Team:** Shimul Kumar · Farzana Yeasmin Keya · Shormin Fiza · Anika Nawar<br>
+🎓 **Supervisor:** Dr. Md. Tauhid Bin Iqbal, Assistant Professor, CSE, East West University<br>
+📬 [Profiles and email addresses](../README.md#team) · [⬆️ Back to home](../README.md)
+
+</div>

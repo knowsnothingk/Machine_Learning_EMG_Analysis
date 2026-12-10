@@ -1,3 +1,8 @@
+<!-- nav -->
+[🏠 Home](../../../README.md) › [MKA_CNN_V0.1](../../README.md) › [02_supervised_baselines](../README.md) › **dnn_emg_only**
+
+---
+
 # DNN Result Comparison: With ACC vs Without ACC
 
 ## Overview
@@ -40,3 +45,13 @@ Using **ACC + EMG** clearly improves DNN performance compared to using **EMG onl
 - Without ACC: **45.30% accuracy**
 
 For the 10:90 split, adding ACC provides a substantial performance gain and makes the DNN much more reliable for gesture classification.
+
+---
+
+<div align="center">
+
+👨‍💻 **Team:** Shimul Kumar · Farzana Yeasmin Keya · Shormin Fiza · Anika Nawar<br>
+🎓 **Supervisor:** Dr. Md. Tauhid Bin Iqbal, Assistant Professor, CSE, East West University<br>
+📬 [Profiles and email addresses](../../../README.md#team) · [⬆️ Back to home](../../../README.md)
+
+</div>
