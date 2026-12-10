@@ -16,7 +16,7 @@
 
 \begin{document}
 
-\title{Self-Supervised MKA-CNN: A Label-Efficient Multi-Kernel Attention Framework for Multimodal Gesture Decoding}
+\title{Self-Supervised MKA-CNN: A Comparative Study of Pre-training Methods for Multimodal Gesture Decoding}
 
 \author{
 \authorcell{Farzana Yeasmin Keya}{ID: 2023-3-60-245}\hspace{2em}%
@@ -30,7 +30,7 @@
 \maketitle
 
 \begin{abstract}
-Recognising hand gestures from surface electromyography (sEMG) and accelerometry (ACC) is central to intuitive human-computer interfaces and neuroprosthetics, but supervised deep learning depends on labelled data that are costly to collect. We compare four self-supervised learning (SSL) methods---SimCLR, SimCLRv2, BYOL and Temporal Neighborhood Coding (TNC)---with a shared Multi-Kernel Attention 1D convolutional neural network (MKA-CNN) encoder on 17 gestures from all 22 subjects of NinaPro DB7. Evaluation uses whole movement repetitions that are never seen in training. After fine-tuning with all training labels, the four methods reach similar accuracies of 82.51--83.10\%, compared with 80.91\% for the MKA-CNN trained from scratch. A deeper residual CNN with 11.5 times more parameters reaches 83.88\%, and a feed-forward network on hand-crafted features reaches 82.22\%. With frozen encoders and 10\% of the labels, linear probing reaches 43.31--59.61\%, so a substantial gap to fully labelled training remains. These results indicate that SSL provides useful initial representations for multimodal gesture decoding, but does not yet remove the need for labelled data. Under the conditions of a reference study (18 classes, 640~ms windows, three repetition folds), the MKA-CNN reached 91.78\% with sEMG and ACC and 69.97\% with sEMG only, compared with the 92.47\% reported for sEMG only; we therefore did not surpass the reference. A re-implementation of the reference model from its description reached 67.19\% and did not reproduce the reported accuracy.
+Recognising hand gestures from surface electromyography (sEMG) and accelerometry (ACC) is central to intuitive human-computer interfaces and neuroprosthetics, but supervised deep learning depends on labelled data that are costly to collect. We compare four self-supervised learning (SSL) methods---SimCLR, SimCLRv2, BYOL and Temporal Neighborhood Coding (TNC)---with a shared Multi-Kernel Attention 1D convolutional neural network (MKA-CNN) encoder on 17 gestures from all 22 subjects of NinaPro DB7. Evaluation uses whole movement repetitions that are never seen in training. After fine-tuning with all training labels, the four methods reach similar accuracies of 82.51--83.10\%, compared with 80.91\% for the MKA-CNN trained from scratch. A deeper residual CNN with 11.5 times more parameters reaches 83.88\%, and a feed-forward network on hand-crafted features reaches 82.22\%. With frozen encoders and 10\% of the labels, linear probing reaches 43.31--59.61\%, so a substantial gap to fully labelled training remains. These results indicate that SSL provides useful initial representations for multimodal gesture decoding, but does not yet remove the need for labelled data. Under the conditions of a reference study (18 classes, 640~ms windows, three repetition folds), the MKA-CNN reached 91.78\% with sEMG and ACC and 69.97\% with sEMG only, compared with the 92.47\% reported for sEMG only; we therefore did not surpass the reference. A re-implementation of the reference model from its description reached 67.19\% and did not reproduce the reported accuracy. BYOL pre-training lowered accuracy under these conditions (91.28\% and 63.80\%).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -388,10 +388,32 @@ Reported by the authors & --- & --- & --- & 92.47 & 93.22 \\
 \end{center}
 \end{table}
 
+\subsection{BYOL Pre-training Under the Reference Study's Conditions}
+We also tested whether pre-training helps under the reference study's conditions. For every fold, the MKA-CNN was pre-trained with BYOL for 40 epochs without labels, using only the training repetitions of that fold, then fine-tuned with labels for 40 epochs and evaluated once on the held-out repetitions. These settings were fixed before any result was seen. Table~\ref{tab:byol_ref} compares it with the same network trained without pre-training. With sEMG and ACC, BYOL reached 91.28\%, 0.50 points below training from scratch. With sEMG only it reached 63.80\%, 6.17 points below. In every fold and for both inputs, pre-training gave a lower accuracy than training from scratch.
+
+\begin{table}[htbp]
+\caption{BYOL Pre-training and Fine-tuning Versus Training From Scratch, Reference Study's Conditions (Accuracy, \%)}
+\begin{center}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Input} & \textbf{Training} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} & \textbf{Mean} \\
+\midrule
+sEMG + ACC & From scratch & 87.23 & 95.67 & 92.44 & \textbf{91.78} \\
+sEMG + ACC & BYOL + fine-tuning & 86.77 & 94.66 & 92.42 & \textbf{91.28} \\
+sEMG only & From scratch & 68.83 & 72.21 & 68.86 & \textbf{69.97} \\
+sEMG only & BYOL + fine-tuning & 62.65 & 64.81 & 63.94 & \textbf{63.80} \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:byol_ref}
+\end{center}
+\end{table}
+
 \section{Discussion}
 
 \subsection{Effect of Self-Supervised Pre-training}
-Fine-tuning a pre-trained encoder gave 1.6 to 2.2 points higher accuracy than training the MKA-CNN from scratch. This is encouraging but modest. The two settings also differ in classification head and optimiser settings, and selecting by validation loss may have disadvantaged the model trained from scratch, so the difference cannot be attributed to pre-training alone, and it is small compared with the variation between subjects (standard deviation of about 9 points). The fine-tuned models used all training labels, so these results do not by themselves show a saving in annotation.
+Fine-tuning a pre-trained encoder gave 1.6 to 2.2 points higher accuracy than training the MKA-CNN from scratch. This is encouraging but modest, and it was not confirmed under the reference study's conditions, where BYOL pre-training gave lower accuracy than training from scratch (Table~\ref{tab:byol_ref}). The two settings also differ in classification head and optimiser settings, and selecting by validation loss may have disadvantaged the model trained from scratch, so the difference cannot be attributed to pre-training alone, and it is small compared with the variation between subjects (standard deviation of about 9 points). The fine-tuned models used all training labels, so these results do not by themselves show a saving in annotation.
 
 \subsection{Comparison of SSL Methods}
 After fine-tuning, the four methods are practically equivalent, and a single run does not support ranking them. Differences appear with frozen encoders: SimCLRv2 gives the most linearly separable representation and BYOL the least. The very low BYOL loss together with its weak probe accuracy may point to a less informative representation, but we did not investigate the cause.
@@ -405,7 +427,7 @@ Our accuracies are lower than many values reported for DB7. Direct comparison is
 \subsection{Comparison With the Reference Study}
 Our aim was to improve on MFF-Net~\cite{chen2024mffnet}, which reports 92.47\% accuracy. We did not achieve this. Under the reference study's task (Table~\ref{tab:reference_results}), the MKA-CNN reached 69.97\% with sEMG alone, the signal MFF-Net uses. Adding ACC raised it to 91.78\%, 0.69 points below the reference and well within the variation between our own folds, so we cannot claim to have surpassed it; moreover MFF-Net does not use ACC. The difference between the two inputs (about 22 points) shows that accelerometry carries much of the information in this setup.
 
-Differences remain, so the comparison is still not exact (Table~\ref{tab:reference}). MFF-Net uses hand-crafted time, frequency and phase-locking features, whereas our model reads the raw signal, and we use our own filtering and reduce rest windows to one class size. The reference study describes stopping training on metrics computed on its evaluation data and reports no separate validation set. We trained for a fixed number of epochs and evaluated once. In our re-implementation of MFF-Net (Table~\ref{tab:mff}) the two procedures differed by only 0.31 points, so this difference does not explain our lower accuracy. The re-implementation itself reached only 67.19\%, close to our MKA-CNN with sEMG only, and we could not reproduce 92.47\%. Our implementation may differ from the original in unreported details, so we draw no conclusion about the reported value.
+Differences remain, so the comparison is still not exact (Table~\ref{tab:reference}). MFF-Net uses hand-crafted time, frequency and phase-locking features, whereas our model reads the raw signal, and we use our own filtering and reduce rest windows to one class size. The reference study describes stopping training on metrics computed on its evaluation data and reports no separate validation set. We trained for a fixed number of epochs and evaluated once. In our re-implementation of MFF-Net (Table~\ref{tab:mff}) the two procedures differed by only 0.31 points, so this difference does not explain our lower accuracy. The re-implementation itself reached only 67.19\%, close to our MKA-CNN with sEMG only, and we could not reproduce 92.47\%. Our implementation may differ from the original in unreported details, so we draw no conclusion about the reported value. Pre-training the MKA-CNN with BYOL did not close the gap either (Table~\ref{tab:byol_ref}).
 
 \begin{table}[htbp]
 \caption{Differences Between the Reference Study and This Work (DB7)}
@@ -430,10 +452,10 @@ Best accuracy (main protocol) & 92.47\% & 83.88\% \\
 \end{table}
 
 \subsection{Limitations and Future Work}
-All results come from one dataset, one random seed and one train-test split. The evaluation is subject-dependent; leave-one-subject-out testing is needed to assess generalisation to new users. A control that trains from scratch with the same head and schedule as fine-tuning, and fine-tuning with limited labels, are needed to establish whether SSL reduces the amount of annotation required. Longer pre-training, other encoders and amputee-specific analysis also remain for future work.
+All results come from one dataset, one random seed and one train-test split. The evaluation is subject-dependent; leave-one-subject-out testing is needed to assess generalisation to new users. A control that trains from scratch with the same head and schedule as fine-tuning, and fine-tuning with limited labels, are needed to establish whether SSL reduces the amount of annotation required. Under the reference study's conditions only BYOL was tested, for 40 pre-training epochs; the other methods and longer pre-training may behave differently. Other encoders and amputee-specific analysis also remain for future work.
 
 \section{Conclusion}
-We compared SimCLR, SimCLRv2, BYOL and TNC with a shared Multi-Kernel Attention 1D CNN for multimodal sEMG-ACC gesture recognition on all 22 subjects of NinaPro DB7, testing on held-out movement repetitions. Fine-tuned SSL models reached 82.51--83.10\% accuracy, slightly above the same architecture trained from scratch (80.91\%) and slightly below a much larger residual CNN (83.88\%). Frozen representations with few labels remained well below fully labelled training. SSL is therefore a promising but not yet sufficient route to label-efficient gesture decoding. Under the conditions of a reference study, the MKA-CNN reached 91.78\% with sEMG and ACC but only 69.97\% with sEMG alone, so we did not surpass the 92.47\% reported for MFF-Net, and accelerometry was the main source of accuracy. A re-implementation of MFF-Net from its description reached 67.19\% on our data and could not reproduce the reported value. Future work will focus on subject-independent evaluation, controlled label-efficiency experiments and amputee users.
+We compared SimCLR, SimCLRv2, BYOL and TNC with a shared Multi-Kernel Attention 1D CNN for multimodal sEMG-ACC gesture recognition on all 22 subjects of NinaPro DB7, testing on held-out movement repetitions. Fine-tuned SSL models reached 82.51--83.10\% accuracy, slightly above the same architecture trained from scratch (80.91\%) and slightly below a much larger residual CNN (83.88\%). Frozen representations with few labels remained well below fully labelled training. SSL is therefore a promising but not yet sufficient route to label-efficient gesture decoding. Under the conditions of a reference study, the MKA-CNN reached 91.78\% with sEMG and ACC but only 69.97\% with sEMG alone, so we did not surpass the 92.47\% reported for MFF-Net, and accelerometry was the main source of accuracy. A re-implementation of MFF-Net from its description reached 67.19\% on our data and could not reproduce the reported value. Under the same conditions, BYOL pre-training gave 91.28\% with sEMG and ACC and 63.80\% with sEMG only, slightly or clearly below training from scratch, so the benefit of pre-training seen in our main protocol did not carry over. Future work will focus on subject-independent evaluation, controlled label-efficiency experiments and amputee users.
 
 \section*{Acknowledgment}
 The authors sincerely thank the Department of Computer Science and Engineering at East West University for its academic support. The experiments were run on Kaggle computing resources. The NinaPro consortium is gratefully acknowledged for publicly releasing the DB7 dataset. The authors declare no conflicts of interest.
