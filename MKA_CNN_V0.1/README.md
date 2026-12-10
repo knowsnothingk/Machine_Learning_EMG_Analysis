@@ -1,4 +1,16 @@
+<!-- nav -->
+[🏠 Home](../README.md) › **MKA_CNN_V0.1**
+
+---
+
 # MKA_CNN_V0.1: gesture recognition experiments on NinaPro DB7
+
+> 🧪 The record of the original experiments.
+
+```mermaid
+flowchart LR
+    A["01 🔍 Explore"] --> B["02 🎯 Supervised"] --> C["03 🧠 SSL benchmark"] --> D["04 🔧 BYOL ablation"] --> E["05 🔒 Leak-free"] --> F["06 🤝 Ensemble"]
+```
 
 All original notebooks, grouped by what they are used for. File names are unchanged; only folders were reorganised.
 
@@ -119,3 +131,13 @@ The ensemble reports 98.19 % per window and 98.88 % with its causal filter. The 
 ## Data
 
 NinaPro DB7 is not included. Get it from <https://ninapro.hevs.ch> and follow its terms and citation requirements.
+
+---
+
+<div align="center">
+
+👨‍💻 **Team:** Shimul Kumar · Farzana Yeasmin Keya · Shormin Fiza · Anika Nawar<br>
+🎓 **Supervisor:** Dr. Md. Tauhid Bin Iqbal, Assistant Professor, CSE, East West University<br>
+📬 [Profiles and email addresses](../README.md#team) · [⬆️ Back to home](../README.md)
+
+</div>

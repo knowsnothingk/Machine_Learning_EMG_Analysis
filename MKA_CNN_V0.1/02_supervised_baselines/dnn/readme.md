@@ -1,6 +1,12 @@
+<!-- nav -->
+[🏠 Home](../../../README.md) › [MKA_CNN_V0.1](../../README.md) › [02_supervised_baselines](../README.md) › **dnn**
 
+---
 
 # EMG Gesture Classification using Deep Neural Network (NinaPro DB7)
+
+> [!WARNING]
+> Random-window split. This note says 84 features, but the runs used **336** (7 features × 48 channels).
 
 This repository contains experiments for **hand gesture classification using EMG signals** from the **NinaPro DB7 dataset**.
 
@@ -133,4 +139,12 @@ The notebooks generate:
 * ROC curves
 * Performance comparison across splits
 
+---
 
+<div align="center">
+
+👨‍💻 **Team:** Shimul Kumar · Farzana Yeasmin Keya · Shormin Fiza · Anika Nawar<br>
+🎓 **Supervisor:** Dr. Md. Tauhid Bin Iqbal, Assistant Professor, CSE, East West University<br>
+📬 [Profiles and email addresses](../../../README.md#team) · [⬆️ Back to home](../../../README.md)
+
+</div>

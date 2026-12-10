@@ -1,4 +1,11 @@
+<!-- nav -->
+[🏠 Home](../../../README.md) › [MKA_CNN_V0.1](../../README.md) › [06_ensemble_40class](../README.md) › **baselines**
+
+---
+
 ## Baseline results (mean subject accuracy)
+
+> 📊 Eight single models to compare the ensemble against: `bi-lstm.ipynb`, `cnn-bilstm.ipynb`, `cnn-transformer.ipynb`, `cnn1d.ipynb`, `dnn.ipynb`, `gnn.ipynb`, `lstm-40-sub.ipynb`, `transformer.ipynb`.
 
 Intact cohort: 20 subjects, subject-specific models, 40 active classes, no rest class, test repetitions held out. All values are percentages, and the best value in each column is in **bold**. The numbers in brackets are the 95% subject-level bootstrap confidence intervals.
 
@@ -53,3 +60,13 @@ Intact cohort: 20 subjects, subject-specific models, 40 active classes, no rest 
 | 6 | Transformer | 97.60 | 97.56 | 97.51 | 97.51 |
 | 7 | CNN-BiLSTM | 97.43 | 97.51 | 97.43 | 97.32 |
 | 8 | CNN-Transformer | 97.67 | 97.67 | 97.60 | 97.59 |
+
+---
+
+<div align="center">
+
+👨‍💻 **Team:** Shimul Kumar · Farzana Yeasmin Keya · Shormin Fiza · Anika Nawar<br>
+🎓 **Supervisor:** Dr. Md. Tauhid Bin Iqbal, Assistant Professor, CSE, East West University<br>
+📬 [Profiles and email addresses](../../../README.md#team) · [⬆️ Back to home](../../../README.md)
+
+</div>
