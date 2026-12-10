@@ -25,6 +25,22 @@ Where the two disagree, the notebook follows the **code**, because that is what 
 
 > **Before quoting any number, read [Paper vs. code](#paper-vs-code-please-fix-before-submitting).** Several statements in the manuscript do not match what was run.
 
+## All 22 subjects on Kaggle (`RUN_MODE = "full"`)
+
+Import the notebook, choose *GPU T4 x2*, turn *Internet* on. Run once with `PART = "test"`, then save one
+committed version with `PART = "A"` and one with `PART = "B"`. Combine the two `results.json` files afterwards.
+Same preprocessing as the 7-subject run, 100 pre-training epochs, `heldout_rep` split.
+
+## 7-subject run (`RUN_MODE = "seven"`)
+
+Upload only the notebook to Colab; it builds the cache itself from the raw DB7 files in Drive.
+
+1. Missing raw DB7 files are downloaded from ninapro.hevs.ch into `DATA_DIR` (`DOWNLOAD_DB7 = True`). The `s<n>.npz` files made by `conver_to_npz.py` cannot be used: they have no accelerometer channels.
+2. Run all with `RUN_MODE = "smoke"`, then with `RUN_MODE = "seven"`.
+3. Afterwards, optionally set `SEVEN_PROTOCOLS = ["heldout_rep", "random_window"]` and run all again.
+
+Follows the paper's text: 20-450 Hz band-pass, 50 Hz notch, ACC 10 Hz low-pass, per-subject z-score, temperature 0.1, TNC learning rate 5e-4. Still differs from the text: BYOL uses Adam (not LARS), the encoder is the one in the original code, and there are 100 pre-training epochs (not 250). Tables for the paper are saved as `paper_tables.md`.
+
 ## Quick start
 
 ### 1. Build the cache from your SSD
